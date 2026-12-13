@@ -22,8 +22,11 @@ export default function RegistroUsuario() {
 
   useEffect(() => {
     apiFetch('/api/regiones')
-      .then((res) => res.json())
-      .then(setRegiones)
+      .then((res) => {
+        if (!res.ok) throw new Error('Error HTTP ' + res.status)
+        return res.json()
+      })
+      .then((data) => setRegiones(Array.isArray(data) ? data : []))
       .catch((error) => console.error('Error cargando regiones:', error))
   }, [])
 
@@ -39,8 +42,11 @@ export default function RegistroUsuario() {
     setComunas([])
     if (!id) return
     apiFetch(`/api/comunas?regionId=${id}`)
-      .then((res) => res.json())
-      .then(setComunas)
+      .then((res) => {
+        if (!res.ok) throw new Error('Error HTTP ' + res.status)
+        return res.json()
+      })
+      .then((data) => setComunas(Array.isArray(data) ? data : []))
       .catch((error) => console.error('Error cargando comunas:', error))
   }
 
@@ -243,13 +249,13 @@ export default function RegistroUsuario() {
                     />
                   </div>
 
-                  <button type="submit" className="btn btn-primary w-100 py-2 mt-3">
+                  <button type="submit" className="btn btn-lb-primary w-100 py-2 mt-3">
                     Registrarse
                   </button>
                 </form>
 
                 <p className="text-center mt-3 mb-0">
-                  ¿Ya tienes cuenta? <Link to="/login">Inicia sesión</Link>
+                  ¿Ya tienes cuenta? <Link to="/login" className="lb-link">Inicia sesión</Link>
                 </p>
               </div>
             </div>
