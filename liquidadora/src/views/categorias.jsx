@@ -7,9 +7,9 @@ export function TarjetaCategoria({ categoria, imagen, activa }) {
   return (
     <div className="col-6 col-md-4 col-lg-3">
       <Link to={`/categorias/${categoria.id_categoria}`} className="text-decoration-none">
-        <div className={`card h-100 text-center shadow-sm ${activa ? 'border-primary border-3' : ''}`}>
+        <div className={`card h-100 text-center lb-cat-card ${activa ? 'lb-cat-activa' : ''}`}>
           <div className="card-body p-2">
-            <h6 className="card-title mb-0 text-dark">{categoria.nombre_categoria}</h6>
+            <h6 className="card-title mb-0">{categoria.nombre_categoria}</h6>
           </div>
         </div>
       </Link>
@@ -58,7 +58,11 @@ export default function Categorias() {
   return (
     <div className="background min-vh-100">
       <div className="container py-5">
-        <h1 className="text-center mb-4 herotitulo" style={{ color: 'white' }}>Categorías</h1>
+        <div className="text-center mb-5">
+          <span className="lb-eyebrow">Catálogo</span>
+          <h1 className="herotitulo mb-2">Categorías</h1>
+          <p className="lb-subtitulo">Encuentra lo que necesitas por tipo de producto.</p>
+        </div>
 
         <div className="row g-3 justify-content-center" id="listaCategorias">
           {categorias.map((categoria) => (
@@ -73,14 +77,14 @@ export default function Categorias() {
 
         {idSeleccionada && (
           <div className="text-center mt-3">
-            <Link to="/categorias" className="btn btn-light btn-sm">Ver todas las categorías</Link>
+            <Link to="/categorias" className="btn btn-outline-dark btn-sm">Ver todas las categorías</Link>
           </div>
         )}
 
         <div id="productosCategorias">
           {error && <p className="text-danger mt-4">No se pudieron cargar las categorías.</p>}
           {!error && !cargando && idSeleccionada && categoriasAMostrar.length === 0 && (
-            <p className="text-center text-white mt-4">La categoría no existe.</p>
+            <p className="text-center lb-mensaje mt-4">La categoría no existe.</p>
           )}
 
           {!error &&
@@ -90,10 +94,10 @@ export default function Categorias() {
               )
               return (
                 <div key={categoria.id_categoria}>
-                  <h2 className="text-white mt-5 mb-3">{categoria.nombre_categoria}</h2>
+                  <h2 className="lb-categoria-titulo">{categoria.nombre_categoria}</h2>
                   <div className="row g-4">
                     {deEstaCategoria.length === 0 && (
-                      <p className="text-white">No hay productos en esta categoría.</p>
+                      <p className="lb-mensaje">No hay productos en esta categoría.</p>
                     )}
                     {deEstaCategoria.map((producto) => (
                       <TarjetaProducto

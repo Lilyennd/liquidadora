@@ -16,7 +16,6 @@ export default function Login() {
   const [errorCorreo, setErrorCorreo] = useState('')
   const [errorPassword, setErrorPassword] = useState('')
 
-a
   const redirigirSegunRol = (rol) => {
     if (rol === 2) {
       navigate('/admin')      

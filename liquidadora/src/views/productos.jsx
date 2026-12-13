@@ -68,8 +68,20 @@ export function vaciar() {
 const formatearPrecio = (valor) => Number(valor).toLocaleString('es-CL')
 
 
+
 export const precioFinal = (producto) =>
   producto.en_oferta && producto.precio_oferta ? Number(producto.precio_oferta) : Number(producto.precio)
+
+
+export const precioAntes = (producto) => {
+  const final = precioFinal(producto)
+  const original = Number(producto.precio_original)
+  if (original > final) return original
+  const normal = Number(producto.precio)
+  if (normal > final) return normal
+  return null
+}
+
 const rutaImagenProducto = (img) => urlImagen(img, 'productos')
 
 
@@ -84,7 +96,7 @@ export function filtrarProductos(productos, busqueda) {
   const t = normalizar(busqueda)
   if (!t) return productos
   return productos.filter((p) => {
-    const textoProducto = [p.nombre, p.origen, p.corte, p.color, p.descripcion]
+    const textoProducto = [p.nombre, p.descripcion, p.codigo_producto, p.nombre_categoria]
       .map(normalizar)
       .join(' ')
     return textoProducto.includes(t)
@@ -92,44 +104,56 @@ export function filtrarProductos(productos, busqueda) {
 }
 
 
-export function TarjetaProducto({ producto, deshabilitado, onAgregar }) {
+
+function ImagenProducto({ producto }) {
+  const [fallo, setFallo] = useState(false)
+  if (!producto.imagen_principal || fallo) {
+    return <div className="lb-sin-imagen" aria-label={'Sin imagen de ' + producto.nombre}>Sin imagen</div>
+  }
   return (
-    <div className="col-12 col-sm-6 col-lg-4">
-      <div className="card h-100">
-        <img
-          src={rutaImagenProducto(producto.imagen_principal)}
-          className="card-img-top"
-          alt={producto.nombre}
-          style={{ height: '220px', objectFit: 'cover' }}
-        />
+    <img
+      src={rutaImagenProducto(producto.imagen_principal)}
+      alt={producto.nombre}
+      onError={() => setFallo(true)}
+    />
+  )
+}
+
+export function TarjetaProducto({ producto, deshabilitado, onAgregar }) {
+  const antes = precioAntes(producto)
+  const final = precioFinal(producto)
+  const descuento = antes ? Math.round((1 - final / antes) * 100) : 0
+  const sinStock = Number(producto.stock) <= 0
+  const pocoStock = !sinStock && Number(producto.stock) <= Number(producto.stock_critico || 0)
+
+  return (
+    <div className="col-12 col-sm-6 col-lg-3">
+      <div className="card h-100 lb-producto">
+        <div className="lb-producto-img">
+          {descuento > 0 && <span className="lb-producto-badge">-{descuento}%</span>}
+          <ImagenProducto producto={producto} />
+        </div>
         <div className="card-body d-flex flex-column">
-          <h5 className="card-title">{producto.nombre}</h5>
-          <p className="card-text text-muted">{producto.origen ? producto.origen : ''}</p>
-          <p className="card-text fw-bold">
-            {precioFinal(producto) < Number(producto.precio) ? (
-              <>
-                <span className="badge bg-danger me-1">Oferta</span>
-                <span className="text-muted text-decoration-line-through me-1">
-                  ${formatearPrecio(producto.precio)}
-                </span>
-              </>
-            ) : null}
-            ${formatearPrecio(precioFinal(producto))}
-          </p>
+          {producto.nombre_categoria && <small className="lb-producto-cat">{producto.nombre_categoria}</small>}
+          <h5 className="card-title lb-producto-nombre">{producto.nombre}</h5>
+          {producto.descripcion && <p className="card-text lb-producto-desc">{producto.descripcion}</p>}
+
+          <div className="lb-producto-precio">
+            <span className="lb-precio-final">${formatearPrecio(final)}</span>
+            {antes && <span className="lb-precio-antes">${formatearPrecio(antes)}</span>}
+          </div>
+          {sinStock && <small className="text-danger fw-semibold mb-2">Agotado</small>}
+          {pocoStock && <small className="lb-poco-stock mb-2">¡Últimas {producto.stock} unidades!</small>}
 
           <div className="mt-auto d-flex gap-2">
-
-            <Link
-              to={`/producto/${producto.id_producto}`}
-              className="btn btn-outline-dark flex-fill"
-            >
+            <Link to={`/producto/${producto.id_producto}`} className="btn btn-outline-dark flex-fill">
               Ver detalle
             </Link>
             <button
               id={`btnAgregar${producto.id_producto}`}
               onClick={onAgregar}
-              disabled={deshabilitado}
-              className="btn btn-success flex-fill"
+              disabled={deshabilitado || sinStock}
+              className="btn btn-lb-primary flex-fill"
             >
               Agregar
             </button>
@@ -146,6 +170,7 @@ export default function Productos() {
   const [productos, setProductos] = useState([])
   const [busqueda, setBusqueda] = useState(() => searchParams.get('q') || '')
   const [error, setError] = useState(false)
+  const [cargando, setCargando] = useState(true)
 
 
   useEffect(() => {
@@ -156,11 +181,12 @@ export default function Productos() {
   useEffect(() => {
     apiFetch('/api/productos')
       .then((respuesta) => respuesta.json())
-      .then(setProductos)
+      .then((datos) => setProductos(Array.isArray(datos) ? datos : []))
       .catch((err) => {
         console.log('Error al traer los productos:', err)
         setError(true)
       })
+      .finally(() => setCargando(false))
   }, [])
 
   const cambiarBusqueda = (valor) => {
@@ -177,11 +203,13 @@ export default function Productos() {
   return (
     <div className="background min-vh-100">
       <div className="container py-5">
-        <h1 className="text-center mb-4 herotitulo" style={{ color: 'white' }}>
-          Nuestras gemas
-        </h1>
+        <div className="text-center mb-4">
+          <span className="lb-eyebrow">Catálogo</span>
+          <h1 className="herotitulo mb-2">Nuestros productos</h1>
+          <p className="lb-subtitulo">Productos esenciales a precios justos, directo de nuestra bodega.</p>
+        </div>
 
-        <div className="row justify-content-center mb-4">
+        <div className="row justify-content-center mb-5">
           <div className="col-12 col-md-8 col-lg-6">
             <div className="input-group">
               <input
@@ -189,16 +217,12 @@ export default function Productos() {
                 id="buscadorProductos"
                 className="form-control"
                 aria-label="Buscar productos"
-                placeholder="Buscar gema por nombre, origen, corte o color..."
+                placeholder="Buscar producto por nombre o descripción..."
                 value={busqueda}
                 onChange={(e) => cambiarBusqueda(e.target.value)}
               />
               {busqueda && (
-                <button
-                  type="button"
-                  className="btn btn-light"
-                  onClick={() => cambiarBusqueda('')}
-                >
+                <button type="button" className="btn btn-outline-dark" onClick={() => cambiarBusqueda('')}>
                   Limpiar
                 </button>
               )}
@@ -207,11 +231,20 @@ export default function Productos() {
         </div>
 
         <div className="row g-4" id="listaProductos">
-          {error && <p className="text-danger">No se pudieron cargar los productos.</p>}
-          {!error && productos.length > 0 && productosFiltrados.length === 0 && (
-            <p className="text-center text-white">
-              No se encontraron gemas que coincidan con "{busqueda}".
+          {cargando && <p className="text-center lb-mensaje">Cargando productos...</p>}
+          {error && (
+            <p className="text-center text-danger">
+              No se pudieron cargar los productos. Revisa que el backend esté encendido.
             </p>
+          )}
+          {!cargando && !error && productos.length === 0 && (
+            <p className="text-center lb-mensaje">
+              Aún no hay productos disponibles. Si ya los cargaste en la base de datos, revisa que estén
+              con <code>activo = 1</code>.
+            </p>
+          )}
+          {!error && productos.length > 0 && productosFiltrados.length === 0 && (
+            <p className="text-center lb-mensaje">No encontramos productos que coincidan con "{busqueda}".</p>
           )}
           {!error &&
             productosFiltrados.map((producto) => (
@@ -226,7 +259,6 @@ export default function Productos() {
             ))}
         </div>
       </div>
-      <br />
     </div>
   )
 }
