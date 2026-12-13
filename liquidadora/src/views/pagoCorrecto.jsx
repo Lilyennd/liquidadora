@@ -39,16 +39,16 @@ export default function PagoCorrecto() {
   }
 
   if (estado === 'cargando') {
-    return <div className="background min-vh-100 text-white text-center pt-5">Cargando boleta...</div>
+    return <div className="background min-vh-100 text-center pt-5">Cargando boleta...</div>
   }
 
   if (estado !== 'ok') {
     return (
       <div className="background min-vh-100">
-        <div className="container py-5 text-center text-white">
+        <div className="container py-5 text-center">
           <h2 className="mb-3"><span className="text-warning">⚠</span> Boleta no disponible</h2>
           <p>{mensajes[estado]}</p>
-          <Link to="/productos" className="btn btn-light">Ir a productos</Link>
+          <Link to="/productos" className="btn btn-lb-primary">Ir a productos</Link>
         </div>
       </div>
     )
@@ -77,7 +77,7 @@ export default function PagoCorrecto() {
   }))
 
   const enviarPorEmail = () => {
-    let cuerpo = 'Gracias por tu compra en Splendor.\n\nOrden #' + orden.numero_orden + '\n\n'
+    let cuerpo = 'Gracias por tu compra en Liquidadora Lorben.\n\nOrden #' + orden.numero_orden + '\n\n'
     filas.forEach((f) => {
       cuerpo += f.nombre + ' x' + f.cantidad + ' - $' + formatearPrecio(f.subtotal) + '\n'
     })
@@ -99,7 +99,7 @@ export default function PagoCorrecto() {
                 <h3 className="fw-bold text-success mb-1">
                   ✔ Se ha realizado la compra. nro <span id="numeroOrden">#{orden.numero_orden}</span>
                 </h3>
-                <p className="text-muted mb-4">Gracias por comprar en Splendor. Este es el resumen de tu compra.</p>
+                <p className="text-muted mb-4">Gracias por comprar en Liquidadora Lorben. Este es el resumen de tu compra.</p>
 
                 <DatosCliente cliente={cliente} />
                 <TablaCompra filas={filas} />
