@@ -261,3 +261,7 @@ h1, h2, h3, h4, h5, .herotitulo { font-family: 'Manrope', 'DM Sans', system-ui, 
 .lb-total-carrito, .lb-carrito-titulo { color: var(--lb-green-dark); }
 #carritoLateral { background-color: var(--lb-cream-bg); }
 #carritoLateral .list-group-item { background: #fff; border-color: var(--lb-border); }
+
+
+.lb-estado h2 { color: var(--lb-green-dark); font-weight: 800; }
+.lb-estado p { color: var(--lb-text-muted); }

@@ -187,10 +187,10 @@ export default function Checkout() {
   if (esVendedor(usuario)) {
     return (
       <div className="background min-vh-100 py-5">
-        <div className="container text-center text-white py-5">
+        <div className="container text-center py-5 lb-estado">
           <h2 className="mb-3">Tu perfil de vendedor no puede realizar compras</h2>
           <p className="mb-4">Solo los clientes pueden emitir órdenes de compra.</p>
-          <Link to="/inventario" className="btn btn-light px-4">Ir a inventario</Link>
+          <Link to="/inventario" className="btn btn-lb-primary px-4">Ir a inventario</Link>
         </div>
       </div>
     )
@@ -200,12 +200,12 @@ export default function Checkout() {
   if (!usuario) {
     return (
       <div className="background min-vh-100 py-5">
-        <div className="container text-center text-white py-5">
+        <div className="container text-center py-5 lb-estado">
           <h2 className="mb-3">Inicia sesión para realizar tu compra</h2>
           <p className="mb-4">Para emitir tu boleta y gestionar el despacho necesitas tener una cuenta activa.</p>
           <div className="d-flex justify-content-center gap-3">
-            <Link to="/login" className="btn btn-primary px-4">Iniciar sesión</Link>
-            <Link to="/registroUsuario" className="btn btn-outline-light px-4">Registrarse</Link>
+            <Link to="/login" className="btn btn-lb-primary px-4">Iniciar sesión</Link>
+            <Link to="/registroUsuario" className="btn btn-lb-outline px-4">Registrarse</Link>
           </div>
         </div>
       </div>
@@ -215,9 +215,9 @@ export default function Checkout() {
   if (carrito.length === 0) {
     return (
       <div className="background min-vh-100 py-5">
-        <div className="container text-center text-white">
+        <div className="container text-center py-5 lb-estado">
           <h2 className="mb-3">Tu carrito está vacío</h2>
-          <Link to="/productos" className="btn btn-light">Ver productos</Link>
+          <Link to="/productos" className="btn btn-lb-primary px-4">Ver productos</Link>
         </div>
       </div>
     )
@@ -332,7 +332,7 @@ export default function Checkout() {
                   </div>
 
                   <div className="text-end pt-3 border-top">
-                    <button type="submit" className="btn btn-success btn-lg px-4 fw-bold" id="btnPagarAhora" disabled={procesando}>
+                    <button type="submit" className="btn btn-lb-primary btn-lg px-4 fw-bold" id="btnPagarAhora" disabled={procesando}>
                       {procesando ? 'Procesando pago...' : 'Pagar ahora $' + formatearPrecio(total)}
                     </button>
                   </div>
