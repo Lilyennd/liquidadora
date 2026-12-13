@@ -56,7 +56,7 @@ export default function Categorias() {
     : categorias
 
   return (
-    <div className="background min-vh-100">
+    <main className="background min-vh-100">
       <div className="container py-5">
         <div className="text-center mb-5">
           <span className="lb-eyebrow">Catálogo</span>
@@ -116,6 +116,6 @@ export default function Categorias() {
         </div>
       </div>
       <br />
-    </div>
+    </main>
   )
 }

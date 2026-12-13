@@ -21,7 +21,7 @@ export default function Ofertas() {
   }, [])
 
   return (
-    <div className="background min-vh-100">
+    <main className="background min-vh-100">
       <div className="container py-5">
         <div className="text-center mb-5">
           <span className="lb-eyebrow">Liquidación</span>
@@ -48,6 +48,6 @@ export default function Ofertas() {
         </div>
       </div>
       <br />
-    </div>
+    </main>
   )
 }

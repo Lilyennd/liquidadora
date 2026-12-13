@@ -4,9 +4,15 @@ import { apiFetch } from '../services/api'
 import { guardarUsuario } from '../services/sesion'
 
 
+const DOMINIOS_PERMITIDOS = ['@duoc.cl', '@duocuc.cl', '@profesor.duoc.cl', '@gmail.com']
+const MENSAJE_DOMINIOS = 'Usa un correo @duoc.cl, @duocuc.cl, @profesor.duoc.cl o @gmail.com.'
+
+const correoValido = (correo) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)
+
+// Solo correos de los dominios que acepta el cliente
 function correoPermitido(correo) {
-  const c = correo.trim().toLowerCase()
-  return c.endsWith('@profesor.duoc.cl') || c.endsWith('@duocuc.cl') || c.endsWith('@gmail.com')
+  const c = String(correo || '').trim().toLowerCase()
+  return correoValido(c) && DOMINIOS_PERMITIDOS.some((dominio) => c.endsWith(dominio))
 }
 
 export default function Login() {
@@ -91,15 +97,29 @@ export default function Login() {
 
     const correoLimpio = correo.trim()
 
-    if (!correoPermitido(correoLimpio)) {
-      setErrorCorreo('Correo no permitido. Usa @gmail.com, @duocuc.cl o @profesor.duoc.cl.')
-      return
+    let hayError = false
+    if (!correoLimpio) {
+      setErrorCorreo('El correo es obligatorio.')
+      hayError = true
+    } else if (correoLimpio.length > 100) {
+      setErrorCorreo('El correo no puede superar 100 caracteres.')
+      hayError = true
+    } else if (!correoValido(correoLimpio)) {
+      setErrorCorreo('Ingresa un correo válido, por ejemplo nombre@gmail.com.')
+      hayError = true
+    } else if (!correoPermitido(correoLimpio)) {
+      setErrorCorreo(MENSAJE_DOMINIOS)
+      hayError = true
     }
 
-    if (password.length < 4 || password.length > 10) {
+    if (!password) {
+      setErrorPassword('La contraseña es obligatoria.')
+      hayError = true
+    } else if (password.length < 4 || password.length > 10) {
       setErrorPassword('La contraseña debe tener entre 4 y 10 caracteres.')
-      return
+      hayError = true
     }
+    if (hayError) return
 
     try {
       const respuesta = await apiFetch('/api/login', {
@@ -125,41 +145,57 @@ export default function Login() {
   }
 
   return (
-    <div className="background min-vh-100">
+    <main className="background min-vh-100">
       <div className="container">
         <div className="row justify-content-center align-items-center min-vh-100 py-4">
-          <div className="col-md-5">
-            <div className="card shadow border-0 rounded-4">
+          <div className="col-md-6 col-lg-5">
+            <section className="card lb-contacto-card" aria-labelledby="tituloLogin">
               <div className="card-body p-4 p-md-5">
-                <h1 className="lb-contacto-titulo text-center mb-4">Iniciar sesión</h1>
+                <h1 className="lb-contacto-titulo text-center mb-4" id="tituloLogin">Iniciar sesión</h1>
 
-                <form id="formLogin" onSubmit={handleSubmit}>
+                <form id="formLogin" noValidate onSubmit={handleSubmit}>
                   <div className="mb-3">
-                    <label htmlFor="correo" className="form-label">Correo Electrónico</label>
+                    <label htmlFor="correo" className="form-label">Correo electrónico</label>
                     <input
                       type="email"
-                      className="form-control"
+                      className={'form-control' + (errorCorreo ? ' is-invalid' : '')}
                       id="correo"
-                      placeholder="nombre@dominio.cl"
+                      placeholder="nombre@gmail.com"
                       maxLength={100}
+                      autoComplete="email"
+                      inputMode="email"
                       required
+                      aria-invalid={errorCorreo ? 'true' : 'false'}
+                      aria-describedby={errorCorreo ? 'error-correo' : undefined}
                       value={correo}
-                      onChange={(e) => setCorreo(e.target.value)}
+                      onChange={(e) => {
+                        setCorreo(e.target.value)
+                        setErrorCorreo('')
+                      }}
                     />
-                    <div className="form-text text-danger" id="error-correo">{errorCorreo}</div>
+                    <div className="form-text text-danger" id="error-correo" role="alert">{errorCorreo}</div>
                   </div>
                   <div className="mb-3">
                     <label htmlFor="password" className="form-label">Contraseña</label>
                     <input
                       type="password"
-                      className="form-control"
+                      className={'form-control' + (errorPassword ? ' is-invalid' : '')}
                       id="password"
                       placeholder="••••••••"
+                      minLength={4}
+                      maxLength={10}
+                      autoComplete="current-password"
                       required
+                      aria-invalid={errorPassword ? 'true' : 'false'}
+                      aria-describedby={errorPassword ? 'error-password' : 'ayuda-password'}
                       value={password}
-                      onChange={(e) => setPassword(e.target.value)}
+                      onChange={(e) => {
+                        setPassword(e.target.value)
+                        setErrorPassword('')
+                      }}
                     />
-                    <div className="form-text text-danger" id="error-password">{errorPassword}</div>
+                    <div className="form-text" id="ayuda-password">Entre 4 y 10 caracteres.</div>
+                    <div className="form-text text-danger" id="error-password" role="alert">{errorPassword}</div>
                   </div>
                   <button type="submit" className="btn btn-lb-primary w-100 py-2 mt-2">Entrar</button>
                 </form>
@@ -176,11 +212,11 @@ export default function Login() {
                   ¿No tienes cuenta? <Link to="/registroUsuario" className="lb-link">Regístrate</Link>
                 </p>
               </div>
-            </div>
+            </section>
           </div>
         </div>
       </div>
-      <br />
-    </div>
+    </main>
   )
 }
+

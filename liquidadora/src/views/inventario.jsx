@@ -14,7 +14,7 @@ export function TarjetaInventario({ producto, admin, onEliminar }) {
 
   return (
     <div className="col-12 col-sm-6 col-lg-3">
-      <div className="card h-100 lb-producto">
+      <article className="card h-100 lb-producto">
         <div className="lb-producto-img">
           {descuento > 0 && <span className="lb-producto-badge">-{descuento}%</span>}
           <ImagenProducto producto={producto} />
@@ -53,7 +53,7 @@ export function TarjetaInventario({ producto, admin, onEliminar }) {
             )}
           </div>
         </div>
-      </div>
+      </article>
     </div>
   )
 }
@@ -100,7 +100,7 @@ export default function Inventario() {
       )
 
   return (
-    <div className="background min-vh-100">
+    <main className="background min-vh-100">
       <div className="container py-5">
         <div className="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
           <div>
@@ -145,6 +145,6 @@ export default function Inventario() {
         </div>
       </div>
       <br />
-    </div>
+    </main>
   )
 }
