@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { agregar, precioFinal, useCarrito } from './productos'
+import { Link, useParams } from 'react-router-dom'
+import { agregar, precioAntes, precioFinal, useCarrito } from './productos'
 import { apiFetch, urlImagen } from '../services/api'
 import { esStaff, useUsuario } from '../services/sesion'
 
@@ -51,49 +51,60 @@ export default function DetalleProducto() {
 
   const p = producto || {}
   const hayStock = producto && producto.stock > 0
+  const antes = producto ? precioAntes(p) : null
+  const descuento = antes ? Math.round((1 - precioFinal(p) / antes) * 100) : 0
+  const [sinFoto, setSinFoto] = useState(false)
+  const fechaVenc = p.fecha_vencimiento ? new Date(p.fecha_vencimiento + 'T00:00:00').toLocaleDateString('es-CL') : null
 
   return (
-    <div className="bg-white min-vh-100">
+    <div className="background min-vh-100">
       <div className="container py-5">
-        <div className="row g-5">
+        <Link to={staff ? '/inventario' : '/productos'} className="lb-volver">
+          ← Volver a productos
+        </Link>
+        <div className="row g-5 mt-0">
           <div className="col-12 col-md-6">
-            {producto && (
-              <img
-                id="detImagen"
-                src={rutaImagenProducto(p.imagen_principal)}
-                alt={p.nombre}
-                className="img-fluid rounded shadow-sm border w-100"
-                style={{ maxHeight: '450px', objectFit: 'contain' }}
-              />
-            )}
+            {producto &&
+              (!p.imagen_principal || sinFoto ? (
+                <div className="lb-sin-imagen lb-detalle-img">Sin imagen</div>
+              ) : (
+                <img
+                  id="detImagen"
+                  src={rutaImagenProducto(p.imagen_principal)}
+                  alt={p.nombre}
+                  onError={() => setSinFoto(true)}
+                  className="lb-detalle-img"
+                  style={{ objectFit: 'contain', background: '#fff' }}
+                />
+              ))}
           </div>
           <div className="col-12 col-md-6">
-            <h1 id="detNombre">{nombre}</h1>
-            <p className="text-muted" id="detOrigen">{p.origen || ''}</p>
-            <h3 className="fw-bold" id="detPrecio">
-              {producto && precioFinal(p) < Number(p.precio) && (
-                <>
-                  <span className="badge bg-danger fs-6 me-2">Oferta</span>
-                  <span className="text-muted fs-5 text-decoration-line-through me-2">
-                    ${formatearPrecio(p.precio)}
-                  </span>
-                </>
-              )}
-              {producto ? '$' + formatearPrecio(precioFinal(p)) : ''}
-            </h3>
-            <p id="detDescripcion">{p.descripcion || ''}</p>
-            <ul className="list-group list-group-flush mb-4">
-              <li className="list-group-item"><strong>Kilates:</strong> <span id="detKilates">{producto ? p.kilates || '-' : ''}</span></li>
-              <li className="list-group-item"><strong>Corte:</strong> <span id="detCorte">{producto ? p.corte || '-' : ''}</span></li>
-              <li className="list-group-item"><strong>Claridad:</strong> <span id="detClaridad">{producto ? p.claridad || '-' : ''}</span></li>
-              <li className="list-group-item"><strong>Color:</strong> <span id="detColor">{producto ? p.color || '-' : ''}</span></li>
-              <li className="list-group-item"><strong>Certificado:</strong> <span id="detCertificado">{producto ? p.certificado || '-' : ''}</span></li>
-              <li className="list-group-item"><strong>Stock disponible:</strong> <span id="detStock">{producto ? p.stock : ''}</span></li>
-            </ul>
+            {p.nombre_categoria && <span className="lb-eyebrow">{p.nombre_categoria}</span>}
+            <h1 id="detNombre" className="lb-detalle-titulo">{nombre}</h1>
+            <div className="lb-producto-precio" id="detPrecio">
+              <span className="lb-precio-final lb-precio-grande">{producto ? '$' + formatearPrecio(precioFinal(p)) : ''}</span>
+              {antes && <span className="lb-precio-antes">${formatearPrecio(antes)}</span>}
+              {descuento > 0 && <span className="lb-producto-badge lb-badge-inline">-{descuento}%</span>}
+            </div>
+            <p id="detDescripcion" className="lb-detalle-desc">{p.descripcion || ''}</p>
+            {producto && (
+              <ul className="list-group list-group-flush mb-4 lb-detalle-lista">
+                {p.codigo_producto && (
+                  <li className="list-group-item"><strong>Código:</strong> {p.codigo_producto}</li>
+                )}
+                {fechaVenc && (
+                  <li className="list-group-item"><strong>Vence:</strong> {fechaVenc}</li>
+                )}
+                <li className="list-group-item">
+                  <strong>Disponibilidad:</strong>{' '}
+                  <span id="detStock">{hayStock ? `${p.stock} unidades` : 'Sin stock'}</span>
+                </li>
+              </ul>
+            )}
 
             {!staff && (
               <button
-                className="btn btn-dark btn-lg"
+                className="btn btn-lb-primary btn-lg"
                 id="btnAgregarDetalle"
                 disabled={producto ? !hayStock : false}
                 onClick={() => {
@@ -106,7 +117,6 @@ export default function DetalleProducto() {
           </div>
         </div>
       </div>
-      <br />
     </div>
   )
 }

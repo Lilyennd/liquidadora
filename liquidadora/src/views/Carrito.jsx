@@ -48,47 +48,8 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
     setTimeout(finalizar, 320)
   }
 
-  const agruparItems = (items) => {
-    const agrupados = {}
-    items.forEach((p, idx) => {
-      const id = p.id_producto || idx + 1
-      if (!agrupados[id]) {
-        agrupados[id] = { id_producto: id, nombre: p.nombre, precio: Number(p.precio), cantidad: 0 }
-      }
-      agrupados[id].cantidad++
-    })
-    return Object.values(agrupados)
-  }
-
   const irARuta = (ruta) => {
     cerrarYEjecutar(() => navigate(ruta))
-  }
-
-  const irAPagoErrorDemo = () => {
-    const itemsDemo = carrito.length > 0
-      ? agruparItems(carrito)
-      : [{ id_producto: 1, nombre: 'Diamante Princesa 0.75ct', precio: 990000, cantidad: 1 }]
-
-    const totalDemo = itemsDemo.reduce((acc, item) => acc + (item.precio * item.cantidad), 0)
-
-    const respaldoDemo = {
-      mensaje: 'Transacción rechazada por la entidad bancaria (Simulación de Error).',
-      total: totalDemo,
-      items: itemsDemo,
-      datos: {
-        nombre: 'Cliente',
-        apellidos: 'Prueba',
-        correo: 'cliente.prueba@ejemplo.cl',
-        calle: 'Av. Siempre Viva 123',
-        departamento: 'Depto 402',
-        nombre_region: 'Región Metropolitana de Santiago',
-        nombre_comuna: 'Santiago',
-        indicaciones: 'Sin indicaciones especiales',
-      }
-    }
-
-    sessionStorage.setItem('checkoutError', JSON.stringify(respaldoDemo))
-    irARuta('/pagoError')
   }
 
   return (
@@ -99,7 +60,7 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
       aria-labelledby="carritoLabel"
     >
       <div className="offcanvas-header border-bottom">
-        <h5 className="offcanvas-title fw-bold" id="carritoLabel">Tu Carrito 🛒</h5>
+        <h5 className="offcanvas-title fw-bold lb-carrito-titulo" id="carritoLabel">Tu Carrito 🛒</h5>
         <button
           type="button"
           className="btn-close"
@@ -121,7 +82,7 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
                 <span>
                   ${producto.precio.toLocaleString('es-CL')}
                   <button
-                    className="btn btn-sm btn-outline-danger ms-2"
+                    className="btn btn-sm btn-lb-outline ms-2"
                     onClick={() => onQuitar(index)}
                     title="Quitar producto"
                   >
@@ -136,14 +97,14 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
         <div className="mt-auto border-top pt-3">
           <div className="d-flex justify-content-between align-items-center mb-3">
             <h5 className="m-0">Total:</h5>
-            <h4 className="m-0 fw-bold text-success">
+            <h4 className="m-0 fw-bold lb-total-carrito">
               $<span id="totalCarrito">{total.toLocaleString('es-CL')}</span>
             </h4>
           </div>
 
           <button
             id="btnVaciar"
-            className="btn btn-outline-danger w-100 mb-2"
+            className="btn btn-lb-outline w-100 mb-2"
             onClick={onVaciar}
             disabled={carrito.length === 0}
           >
@@ -151,7 +112,7 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
           </button>
 
           <button
-            className="btn btn-success w-100 mb-2 fw-bold"
+            className="btn btn-lb-primary w-100 mb-2 fw-bold"
             id="btnPagar"
             disabled={carrito.length === 0}
             onClick={() => cerrarYEjecutar(onPagar)}
@@ -160,31 +121,12 @@ function Carrito({ carrito, onQuitar, onVaciar, onPagar }) {
           </button>
 
           <button
-            className="btn btn-info text-white w-100 mb-3 fw-semibold"
+            className="btn btn-lb-verde w-100 fw-semibold"
             id="btnDetalles"
             onClick={() => irARuta('/checkout')}
           >
             Detalles de la Compra
           </button>
-
-          <div className="p-2 bg-light rounded border text-center">
-            <div className="d-flex gap-2">
-              <button
-                className="btn btn-sm btn-outline-success w-50"
-                id="btnDemoCorrecto"
-                onClick={() => irARuta('/pagoCorrecto/1')}
-              >
-                Pago Correcto
-              </button>
-              <button
-                className="btn btn-sm btn-outline-success w-50"
-                id="btnDemoError"
-                onClick={irAPagoErrorDemo}
-              >
-                Pago Error
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </div>

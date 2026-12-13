@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { apiFetch, urlImagen } from '../services/api'
+import { esStaff, useUsuario } from '../services/sesion'
 
 
 const EVENTO_CARRITO = 'carrito-actualizado'
@@ -68,11 +69,13 @@ export function vaciar() {
 const formatearPrecio = (valor) => Number(valor).toLocaleString('es-CL')
 
 
-
+// Precio que paga el cliente.
+// - Esquema nuevo (tu SQL): `precio` ya es el precio de liquidación y `precio_original` el de antes.
+// - Esquema anterior: `precio` es el normal y `precio_oferta` el rebajado.
 export const precioFinal = (producto) =>
   producto.en_oferta && producto.precio_oferta ? Number(producto.precio_oferta) : Number(producto.precio)
 
-
+// Precio "antes" (tachado) si corresponde, o null si no hay rebaja.
 export const precioAntes = (producto) => {
   const final = precioFinal(producto)
   const original = Number(producto.precio_original)
@@ -104,8 +107,8 @@ export function filtrarProductos(productos, busqueda) {
 }
 
 
-
-function ImagenProducto({ producto }) {
+// Imagen del producto; si no tiene o no carga, muestra un recuadro neutro (sin logo)
+export function ImagenProducto({ producto }) {
   const [fallo, setFallo] = useState(false)
   if (!producto.imagen_principal || fallo) {
     return <div className="lb-sin-imagen" aria-label={'Sin imagen de ' + producto.nombre}>Sin imagen</div>
@@ -120,6 +123,8 @@ function ImagenProducto({ producto }) {
 }
 
 export function TarjetaProducto({ producto, deshabilitado, onAgregar }) {
+  // Admin y vendedor solo consultan: no pueden comprar
+  const staff = esStaff(useUsuario())
   const antes = precioAntes(producto)
   const final = precioFinal(producto)
   const descuento = antes ? Math.round((1 - final / antes) * 100) : 0
@@ -146,17 +151,19 @@ export function TarjetaProducto({ producto, deshabilitado, onAgregar }) {
           {pocoStock && <small className="lb-poco-stock mb-2">¡Últimas {producto.stock} unidades!</small>}
 
           <div className="mt-auto d-flex gap-2">
-            <Link to={`/producto/${producto.id_producto}`} className="btn btn-outline-dark flex-fill">
+            <Link to={`/producto/${producto.id_producto}`} className={`btn flex-fill ${staff ? 'btn-lb-primary' : 'btn-outline-dark'}`}>
               Ver detalle
             </Link>
-            <button
-              id={`btnAgregar${producto.id_producto}`}
-              onClick={onAgregar}
-              disabled={deshabilitado || sinStock}
-              className="btn btn-lb-primary flex-fill"
-            >
-              Agregar
-            </button>
+            {!staff && (
+              <button
+                id={`btnAgregar${producto.id_producto}`}
+                onClick={onAgregar}
+                disabled={deshabilitado || sinStock}
+                className="btn btn-lb-primary flex-fill"
+              >
+                Agregar
+              </button>
+            )}
           </div>
         </div>
       </div>

@@ -131,7 +131,7 @@ export default function Login() {
           <div className="col-md-5">
             <div className="card shadow border-0 rounded-4">
               <div className="card-body p-4 p-md-5">
-                <h3 className="card-title text-center mb-4 fw-bold">Iniciar Sesión</h3>
+                <h1 className="lb-contacto-titulo text-center mb-4">Iniciar sesión</h1>
 
                 <form id="formLogin" onSubmit={handleSubmit}>
                   <div className="mb-3">
@@ -161,7 +161,7 @@ export default function Login() {
                     />
                     <div className="form-text text-danger" id="error-password">{errorPassword}</div>
                   </div>
-                  <button type="submit" className="btn btn-primary w-100 py-2 mt-2">Entrar</button>
+                  <button type="submit" className="btn btn-lb-primary w-100 py-2 mt-2">Entrar</button>
                 </form>
 
                 <div className="text-center my-3">
@@ -173,7 +173,7 @@ export default function Login() {
                 </div>
 
                 <p className="text-center mt-3 mb-0">
-                  ¿No tienes cuenta? <Link to="/registroUsuario">Regístrate</Link>
+                  ¿No tienes cuenta? <Link to="/registroUsuario" className="lb-link">Regístrate</Link>
                 </p>
               </div>
             </div>

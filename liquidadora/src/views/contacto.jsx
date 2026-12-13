@@ -49,16 +49,13 @@ export default function Contacto() {
       <div className="container py-5">
         <div className="row justify-content-center align-items-center">
           <div className="col-md-6 col-lg-5">
-            <div className="card shadow border-0 rounded-4">
+            <div className="card lb-contacto-card">
               <div className="card-body p-4 p-md-5">
-                <h3
-                  style={{
-                    textAlign: 'center',
-                    fontFamily: "Cambria, Cochin, Georgia, Times, 'Times New Roman', serif",
-                  }}
-                >
-                  Contáctanos
-                </h3>
+                <div className="text-center mb-4">
+                  <span className="lb-eyebrow">Escríbenos</span>
+                  <h1 className="lb-contacto-titulo">Contáctanos</h1>
+                  <p className="lb-subtitulo mb-0">Cuéntanos qué necesitas y te responderemos a la brevedad.</p>
+                </div>
 
                 <form id="formContact" onSubmit={handleSubmit}>
                   <div className="mb-3">
@@ -104,7 +101,7 @@ export default function Contacto() {
                     />
                   </div>
 
-                  <button type="submit" className="btn btn-primary w-100 py-2 mt-2">
+                  <button type="submit" className="btn btn-lb-primary w-100 py-2 mt-2">
                     Enviar mensaje
                   </button>
                 </form>
