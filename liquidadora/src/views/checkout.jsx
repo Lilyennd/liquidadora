@@ -66,6 +66,8 @@ export default function Checkout() {
     apiFetch('/api/regiones')
       .then((r) => (r.ok ? r.json() : []))
       .then((lista) => setRegiones(Array.isArray(lista) ? lista : []))
+      .then((r) => (r.ok ? r.json() : []))
+      .then((lista) => setRegiones(Array.isArray(lista) ? lista : []))
       .catch((err) => console.error('Error cargando regiones:', err))
 
     apiFetch('/api/productos')
@@ -81,6 +83,9 @@ export default function Checkout() {
   useEffect(() => {
     if (!idRegion) return
     let vigente = true
+    apiFetch('/api/comunas?id_region=' + idRegion)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((lista) => { if (vigente) setComunas(Array.isArray(lista) ? lista : []) })
     apiFetch('/api/comunas?id_region=' + idRegion)
       .then((r) => (r.ok ? r.json() : []))
       .then((lista) => { if (vigente) setComunas(Array.isArray(lista) ? lista : []) })

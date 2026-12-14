@@ -36,7 +36,7 @@ export default function CrearUsuario() {
     setRegion(r)
     setComuna(null)
     setComunas([])
-    apiFetch(`/api/comunas?regionId=${r.id_region}`)
+    apiFetch(`/api/comunas?id_region=${r.id_region}`)
       .then((res) => res.json())
       .then(setComunas)
       .catch((error) => console.error('Error cargando comunas:', error))

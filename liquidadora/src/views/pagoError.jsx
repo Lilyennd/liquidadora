@@ -27,7 +27,7 @@ const datosDemoDefecto = {
     indicaciones: 'Sin indicaciones especiales',
   },
   filas: [
-    { nombre: 'Diamante Princesa 0.75ct', precio: 990000, cantidad: 1, subtotal: 990000 }
+    { nombre: 'Producto de prueba', precio: 990000, cantidad: 1, subtotal: 990000 }
   ],
 }
 
@@ -114,7 +114,7 @@ export default function PagoError() {
   }, [id, respaldo])
 
   if (cargando) {
-    return <div className="background min-vh-100 text-white text-center pt-5">Cargando...</div>
+    return <div className="background min-vh-100 text-center pt-5">Cargando...</div>
   }
 
   return (
