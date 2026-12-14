@@ -67,7 +67,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!idRegion) return
     let vigente = true
-    apiFetch('/api/comunas?regionId=' + idRegion)
+    apiFetch('/api/comunas?id_region=' + idRegion)
       .then((r) => (r.ok ? r.json() : []))
       .then((lista) => { if (vigente) setComunas(Array.isArray(lista) ? lista : []) })
       .catch((err) => console.error('Error cargando comunas:', err))
@@ -346,4 +346,5 @@ export default function Checkout() {
     </div>
   )
 }
+
 
