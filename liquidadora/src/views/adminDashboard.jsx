@@ -153,7 +153,7 @@ export default function AdminDashboard() {
 
         <div className="d-flex flex-wrap justify-content-center gap-2" id="accesosRapidos">
           {ACCESOS.map((acceso) => (
-            <Link key={acceso.to} to={acceso.to} className="btn btn-outline-light btn-sm">
+            <Link key={acceso.to} to={acceso.to} className="btn btn-lb-primary btn-sm">
               {acceso.texto}
             </Link>
           ))}
