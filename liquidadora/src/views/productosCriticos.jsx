@@ -21,7 +21,7 @@ export default function ProductosCriticos() {
   return (
     <div className="background min-vh-100">
       <div className="container py-5">
-        <h1 className="text-center mb-4 herotitulo" style={{ color: 'white' }}>Productos críticos</h1>
+        <h1 className="text-center mb-4 herotitulo" style={{ color: 'var(--lb-green-dark)' }}>Productos críticos</h1>
         <div className="card shadow border-0 rounded-4 p-4">
           {error && <p className="text-danger mb-0">No se pudo cargar el listado: {error}</p>}
           {!error && productos.length === 0 && (

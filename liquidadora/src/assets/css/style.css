@@ -80,3 +80,106 @@
     display: none;
   }
 }
+
+/* Títulos de página en verde */
+.herotitulo,
+.h1-blogs {
+  color: var(--lb-green-dark) !important;
+}
+.background > .text-white,
+.background .text-white:is(p) {
+  color: var(--lb-green-dark) !important;
+}
+
+/* ---------- Home ---------- */
+.lb-home-hero {
+  padding: 4.5rem 0 3.5rem;
+}
+.lb-home-titulo {
+  font-weight: 800;
+  line-height: 1.1;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  color: var(--lb-green-dark);
+}
+.lb-home-titulo span {
+  color: var(--lb-orange);
+}
+.lb-home-lead {
+  font-size: 1.1rem;
+  max-width: 34rem;
+  color: #4a5a50;
+}
+.lb-home-logo {
+  width: 100%;
+  max-width: 280px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 50%;
+  background: #fff;
+  padding: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+.lb-home-beneficio {
+  background: #fff;
+  border: 1px solid var(--lb-border, #dfe7e2);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  height: 100%;
+}
+.lb-home-beneficio .lb-home-icono {
+  font-size: 1.8rem;
+}
+.lb-home-beneficio h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0.5rem 0 0.25rem;
+  color: var(--lb-green-dark);
+}
+.lb-home-beneficio p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #5b6b61;
+}
+.lb-home-seccion {
+  padding: 2.5rem 0;
+}
+.lb-home-h2 {
+  font-weight: 800;
+  color: var(--lb-green-dark);
+  margin: 0;
+}
+.lb-home-paso {
+  text-align: center;
+  padding: 1rem;
+}
+.lb-home-paso .lb-home-num {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--lb-orange);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+}
+.lb-home-faq button {
+  width: 100%;
+  text-align: left;
+  background: #fff;
+  border: 1px solid var(--lb-border, #dfe7e2);
+  border-radius: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  font-weight: 600;
+  color: var(--lb-green-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.lb-home-faq .lb-home-resp {
+  padding: 0.75rem 1.1rem 0.25rem;
+  color: #4a5a50;
+}

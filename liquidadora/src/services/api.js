@@ -61,11 +61,20 @@ const conCuerpo = (metodo, cuerpo) => ({
 })
 
 // ------------------------------ IMÁGENES ------------------------------
-// Las imágenes viven en public/img/<tipo>/ dentro del front.
-// En la base de datos solo se guarda el nombre del archivo.
+// Sube una imagen al backend. tipo = 'productos' | 'blogs'.
+// Devuelve la ruta que hay que guardar, por ejemplo "/uploads/productos/xxxx.jpg"
+export async function subirImagen(tipo, archivo) {
+  const formData = new FormData()
+  formData.append('archivo', archivo)
+  // No se pone Content-Type: el navegador lo arma solo con el boundary
+  const datos = await pedirJson('/api/imagenes/' + tipo, { method: 'POST', body: formData })
+  return datos.imagen
+}
+
+// Nombre simple (huevos.jpeg) -> public/img/<tipo>/ del front.
+// Ruta /uploads/... -> la sirve el backend.
 export function urlImagen(img, tipo) {
   if (!img) return '/img/fondoaz.jpg'
-  // Imágenes subidas antes al backend: se siguen viendo
   if (img.startsWith('/uploads/')) return API_URL + '/api/v1' + img
   return `/img/${tipo}/${img}`
 }

@@ -10,17 +10,16 @@ export default function EditarUsuario() {
   const avisado = useRef(false)
   const sesion = useUsuario()
 
-
   const admin = esAdmin(sesion)
   const volverA = admin ? '/listarUsuarios' : '/perfil'
 
   const esPropiaCuenta = !!sesion && String(sesion.id_usuario) === String(idUsuario)
 
-  const [datos, setDatos] = useState({ run: '', nombre: '', apellidos: '', correo: '' })
-  const [otros, setOtros] = useState({
-    telefono: null, direccion: null, id_region: null, id_comuna: null, id_rol: null,
+  const [datos, setDatos] = useState({
+    run: '', nombre: '', apellidos: '', correo: '', telefono: '', direccion: '',
   })
-
+  const [otros, setOtros] = useState({ id_region: null, id_comuna: null, id_rol: null })
+  const [errorTelefono, setErrorTelefono] = useState('')
 
   useEffect(() => {
     if (!idUsuario) {
@@ -41,14 +40,14 @@ export default function EditarUsuario() {
       .then((usuario) => {
         if (!vigente) return
         setDatos({
-          run: usuario.run,
-          nombre: usuario.nombre,
-          apellidos: usuario.apellidos,
-          correo: usuario.correo,
+          run: usuario.run || '',
+          nombre: usuario.nombre || '',
+          apellidos: usuario.apellidos || '',
+          correo: usuario.correo || '',
+          telefono: usuario.telefono || '',
+          direccion: usuario.direccion || '',
         })
         setOtros({
-          telefono: usuario.telefono ?? null,
-          direccion: usuario.direccion ?? null,
           id_region: usuario.id_region ?? null,
           id_comuna: usuario.id_comuna ?? null,
           id_rol: usuario.id_rol ?? null,
@@ -69,17 +68,29 @@ export default function EditarUsuario() {
   const handleChange = (e) => {
     const { id, value } = e.target
     setDatos((prev) => ({ ...prev, [id]: value }))
+    if (id === 'telefono') setErrorTelefono('')
   }
 
   const handleSubmit = (e) => {
     e.preventDefault()
+
+    const telefono = datos.telefono.trim()
+    if (telefono && !/^\+?[0-9 ]{8,15}$/.test(telefono)) {
+      setErrorTelefono('Teléfono inválido. Ejemplo: +56912345678')
+      return
+    }
+    setErrorTelefono('')
 
     const cuerpo = {
       run: datos.run.trim(),
       nombre: datos.nombre.trim(),
       apellidos: datos.apellidos.trim(),
       correo: datos.correo.trim(),
-      ...otros, 
+      telefono,
+      direccion: datos.direccion.trim(),
+      ...(otros.id_region && { region: { id_region: otros.id_region } }),
+      ...(otros.id_comuna && { comuna: { id_comuna: otros.id_comuna } }),
+      ...(admin && otros.id_rol && { rol: { id_rol: otros.id_rol } }),
     }
 
     apiFetch(`/api/usuarios/${idUsuario}`, {
@@ -89,12 +100,13 @@ export default function EditarUsuario() {
     })
       .then((respuesta) => {
         if (respuesta.ok) {
-          if (sesion && String(sesion.id_usuario) === String(idUsuario)) {
+          if (esPropiaCuenta) {
             guardarUsuario({
               ...sesion,
               nombre: cuerpo.nombre,
               apellidos: cuerpo.apellidos,
               correo: cuerpo.correo,
+              telefono: cuerpo.telefono,
             })
           }
           alert('¡Usuario actualizado con éxito!')
@@ -121,24 +133,37 @@ export default function EditarUsuario() {
               <div id="mensajeUsuario"></div>
               <form id="formEditarUsuario" onSubmit={handleSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">RUN</label>
+                  <label className="form-label" htmlFor="run">RUN</label>
                   <input type="text" className="form-control" id="run" maxLength={9} required
                     value={datos.run} onChange={handleChange} />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Nombre</label>
+                  <label className="form-label" htmlFor="nombre">Nombre</label>
                   <input type="text" className="form-control" id="nombre" required
                     value={datos.nombre} onChange={handleChange} />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Apellidos</label>
+                  <label className="form-label" htmlFor="apellidos">Apellidos</label>
                   <input type="text" className="form-control" id="apellidos" required
                     value={datos.apellidos} onChange={handleChange} />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Correo electrónico</label>
+                  <label className="form-label" htmlFor="correo">Correo electrónico</label>
                   <input type="email" className="form-control" id="correo" required
                     value={datos.correo} onChange={handleChange} />
+                </div>
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="telefono">Teléfono (opcional)</label>
+                  <input type="text" id="telefono" placeholder="+56912345678" maxLength={15}
+                    className={`form-control${errorTelefono ? ' is-invalid' : ''}`}
+                    value={datos.telefono} onChange={handleChange} />
+                  <div className="invalid-feedback">{errorTelefono}</div>
+                </div>
+                <div className="mb-3">
+                  <label className="form-label" htmlFor="direccion">Dirección</label>
+                  <input type="text" className="form-control" id="direccion" maxLength={300}
+                    placeholder="Calle, número, depto"
+                    value={datos.direccion} onChange={handleChange} />
                 </div>
                 {admin && (
                   <div className="mb-3">

@@ -9,7 +9,7 @@ describe('Vista Home (Cliente)', () => {
   it('debe mostrar la portada y un acordeón de preguntas frecuentes que abre y cierra', () => {
     render(<Home />)
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Splendor' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Liquidadora Abarrotes Lorben' })).toBeInTheDocument()
     expect(screen.getAllByRole('button')).toHaveLength(6)
 
     const primera = screen.getByRole('button', { name: PREGUNTA_1 })

@@ -137,7 +137,7 @@ export default function AdminOrdenes() {
   return (
     <div className="background min-vh-100">
       <div className="container py-5">
-        <h1 className="text-center mb-4 herotitulo" style={{ color: 'white' }}>Órdenes / Boletas</h1>
+        <h1 className="text-center mb-4 herotitulo" style={{ color: 'var(--lb-green-dark)' }}>Órdenes / Boletas</h1>
         <div className="card shadow border-0 rounded-4 p-4">
           {mensaje.texto && (
             <div className={`alert alert-${mensaje.tipo} alert-dismissible fade show`} role="alert">

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { DatosCliente, formatearPrecio, TablaCompra } from './DatosCompra'
 import { apiFetch } from '../services/api'
+import { vaciar } from './productos'
 
 
 export default function PagoCorrecto() {
@@ -10,6 +11,8 @@ export default function PagoCorrecto() {
 
   const [orden, setOrden] = useState(null)
   const [estado, setEstado] = useState(id ? 'cargando' : 'sinId')
+  const [enviando, setEnviando] = useState(false)
+  const [aviso, setAviso] = useState(null)
 
 
   useEffect(() => {
@@ -24,6 +27,11 @@ export default function PagoCorrecto() {
         if (!vigente) return
         setOrden(datos)
         setEstado('ok')
+        // Pago aprobado por Webpay: ahora sí se vacía el carrito
+        if (datos.estado === 'Pagada') {
+          vaciar()
+          sessionStorage.removeItem('checkoutError')
+        }
       })
       .catch((err) => {
         console.log('Error al traer la orden:', err)
@@ -39,16 +47,16 @@ export default function PagoCorrecto() {
   }
 
   if (estado === 'cargando') {
-    return <div className="background min-vh-100 text-white text-center pt-5">Cargando boleta...</div>
+    return <div className="background min-vh-100 text-center pt-5">Cargando boleta...</div>
   }
 
   if (estado !== 'ok') {
     return (
       <div className="background min-vh-100">
-        <div className="container py-5 text-center text-white">
+        <div className="container py-5 text-center">
           <h2 className="mb-3"><span className="text-warning">⚠</span> Boleta no disponible</h2>
           <p>{mensajes[estado]}</p>
-          <Link to="/productos" className="btn btn-light">Ir a productos</Link>
+          <Link to="/productos" className="btn btn-lb-primary">Ir a productos</Link>
         </div>
       </div>
     )
@@ -76,16 +84,23 @@ export default function PagoCorrecto() {
     subtotal: d.subtotal,
   }))
 
-  const enviarPorEmail = () => {
-    let cuerpo = 'Gracias por tu compra en Splendor.\n\nOrden #' + orden.numero_orden + '\n\n'
-    filas.forEach((f) => {
-      cuerpo += f.nombre + ' x' + f.cantidad + ' - $' + formatearPrecio(f.subtotal) + '\n'
-    })
-    cuerpo += '\nTotal pagado: $' + formatearPrecio(orden.total)
-    window.location.href =
-      'mailto:' + encodeURIComponent(orden.correo_cliente) +
-      '?subject=' + encodeURIComponent('Boleta compra #' + orden.numero_orden) +
-      '&body=' + encodeURIComponent(cuerpo)
+  // El backend envía el correo al cliente de la orden
+  const enviarPorEmail = async () => {
+    setEnviando(true)
+    setAviso(null)
+    try {
+      const respuesta = await apiFetch('/api/ordenes/' + id + '/email', { method: 'POST' })
+      const datos = await respuesta.json().catch(() => ({}))
+      if (respuesta.ok) {
+        setAviso({ tipo: 'success', texto: datos.mensaje || 'Boleta enviada por correo.' })
+      } else {
+        setAviso({ tipo: 'danger', texto: datos.error || 'No se pudo enviar la boleta.' })
+      }
+    } catch {
+      setAviso({ tipo: 'danger', texto: 'No se pudo conectar con el servidor.' })
+    } finally {
+      setEnviando(false)
+    }
   }
 
   return (
@@ -99,7 +114,7 @@ export default function PagoCorrecto() {
                 <h3 className="fw-bold text-success mb-1">
                   ✔ Se ha realizado la compra. nro <span id="numeroOrden">#{orden.numero_orden}</span>
                 </h3>
-                <p className="text-muted mb-4">Gracias por comprar en Splendor. Este es el resumen de tu compra.</p>
+                <p className="text-muted mb-4">Gracias por comprar en Liquidadora Lorben. Este es el resumen de tu compra.</p>
 
                 <DatosCliente cliente={cliente} />
                 <TablaCompra filas={filas} />
@@ -108,12 +123,16 @@ export default function PagoCorrecto() {
                   Total pagado: ${formatearPrecio(orden.total)}
                 </div>
 
+                {aviso && (
+                  <div className={`alert alert-${aviso.tipo} no-print`} role="alert">{aviso.texto}</div>
+                )}
+
                 <div className="text-center no-print">
                   <button className="btn btn-danger me-2" id="btnImprimir" onClick={() => window.print()}>
                     Imprimir boleta en PDF
                   </button>
-                  <button className="btn btn-success me-2" id="btnEmail" onClick={enviarPorEmail}>
-                    Enviar boleta por email
+                  <button className="btn btn-success me-2" id="btnEmail" onClick={enviarPorEmail} disabled={enviando}>
+                    {enviando ? 'Enviando...' : 'Enviar boleta por email'}
                   </button>
                   <Link to="/productos" className="btn btn-outline-dark">Seguir comprando</Link>
                 </div>

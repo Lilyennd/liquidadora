@@ -100,7 +100,7 @@ export default function AdminContactos() {
     <div className="background min-vh-100">
       <div className="container py-5">
         <div className="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-          <h1 className="mb-0 herotitulo" style={{ color: 'white' }}>
+          <h1 className="mb-0 herotitulo" style={{ color: 'var(--lb-green-dark)' }}>
             Bandeja de Contacto
           </h1>
           <span className="badge bg-warning text-dark fs-6 px-3 py-2">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { categoriasApi, urlImagen } from '../services/api'
-import { IMAGENES_PRODUCTO } from '../services/imagenes'
+import { categoriasApi } from '../services/api'
+import SubirImagen from './SubirImagen'
 
 export function useCatalogosProducto() {
   const [categorias, setCategorias] = useState([])
@@ -62,11 +62,6 @@ export function armarProducto(datos) {
 }
 
 export default function CamposProducto({ datos, onChange, categorias = [] }) {
-  // Si el producto ya tiene una imagen que no está en la lista, igual se muestra
-  const imagenes = datos.imagen_principal && !IMAGENES_PRODUCTO.includes(datos.imagen_principal)
-    ? [datos.imagen_principal, ...IMAGENES_PRODUCTO]
-    : IMAGENES_PRODUCTO
-
   return (
     <>
       <div className="mb-3">
@@ -139,20 +134,11 @@ export default function CamposProducto({ datos, onChange, categorias = [] }) {
         </div>
       </div>
 
-      <div className="mb-3">
-        <label htmlFor="imagen_principal" className="form-label">Imagen</label>
-        <select id="imagen_principal" className="form-select"
-          value={datos.imagen_principal} onChange={onChange}>
-          <option value="">Sin imagen</option>
-          {imagenes.map((img) => (
-            <option key={img} value={img}>{img}</option>
-          ))}
-        </select>
-        {datos.imagen_principal && (
-          <img src={urlImagen(datos.imagen_principal, 'productos')} alt="Vista previa"
-            className="mt-2 rounded" style={{ maxHeight: 120 }} />
-        )}
-      </div>
+      <SubirImagen
+        tipo="productos"
+        valor={datos.imagen_principal}
+        onCambio={(ruta) => onChange({ target: { id: 'imagen_principal', value: ruta } })}
+      />
     </>
   )
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { blogsApi } from '../services/api'
-import { IMAGENES_BLOG } from '../services/imagenes'
+import SubirImagen from './SubirImagen'
 
 export default function NuevoBlog() {
   const navigate = useNavigate()
@@ -102,15 +102,12 @@ export default function NuevoBlog() {
                     />
                   </div>
 
-                  <div className="mb-3">
-                    <label htmlFor="imagen" className="form-label">Imagen del Blog</label>
-                    <select className="form-select" id="imagen" value={datos.imagen} onChange={handleChange}>
-                      <option value="">Sin imagen</option>
-                      {IMAGENES_BLOG.map((img) => (
-                        <option key={img} value={img}>{img}</option>
-                      ))}
-                    </select>
-                  </div>
+                  <SubirImagen
+                    tipo="blogs"
+                    valor={datos.imagen}
+                    onCambio={(ruta) => setDatos((prev) => ({ ...prev, imagen: ruta }))}
+                    etiqueta="Imagen del Blog"
+                  />
 
                   <div className="d-flex gap-2 mt-3">
                     <button type="submit" className="btn btn-dark flex-fill py-2" disabled={guardando}>

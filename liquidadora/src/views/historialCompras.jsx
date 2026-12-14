@@ -25,7 +25,7 @@ export default function HistorialCompras() {
   return (
     <div className="background min-vh-100">
       <div className="container py-5">
-        <h1 className="text-center mb-4 herotitulo" style={{ color: 'white' }}>Historial de compras</h1>
+        <h1 className="text-center mb-4 herotitulo" style={{ color: 'var(--lb-green-dark)' }}>Historial de compras</h1>
         <div className="card shadow border-0 rounded-4 p-4">
           {error ? <p className="text-danger mb-0">{error}</p> : <TablaOrdenes ordenes={ordenes} />}
         </div>

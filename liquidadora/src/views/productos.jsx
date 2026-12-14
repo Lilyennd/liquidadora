@@ -241,8 +241,7 @@ export default function Productos() {
           )}
           {!cargando && !error && productos.length === 0 && (
             <p className="text-center lb-mensaje">
-              Aún no hay productos disponibles. Si ya los cargaste en la base de datos, revisa que estén
-              con <code>activo = 1</code>.
+              Aún no hay productos disponibles.
             </p>
           )}
           {!error && productos.length > 0 && productosFiltrados.length === 0 && (

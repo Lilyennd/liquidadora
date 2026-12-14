@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ordenesApi } from '../services/api'
+import { apiFetch, ordenesApi } from '../services/api'
 
 const formatearPrecio = (valor) => Number(valor).toLocaleString('es-CL')
 
+// Estados en los que el pago ya fue aprobado (solo ahí existe una boleta para enviar)
+const ESTADOS_PAGADOS = ['Pagada', 'Enviado', 'Entregado']
+
 export default function MostrarBoleta() {
   const navigate = useNavigate()
- 
+
   const { id } = useParams()
   const [orden, setOrden] = useState(null)
   const [error, setError] = useState(id ? '' : 'No se indicó la orden.')
+  const [enviando, setEnviando] = useState(false)
+  const [aviso, setAviso] = useState(null)
 
 
   useEffect(() => {
@@ -23,6 +28,26 @@ export default function MostrarBoleta() {
       vigente = false
     }
   }, [id])
+
+  const enviarPorCorreo = async () => {
+    setEnviando(true)
+    setAviso(null)
+    try {
+      const respuesta = await apiFetch('/api/ordenes/' + id + '/email', { method: 'POST' })
+      const datos = await respuesta.json().catch(() => ({}))
+      if (respuesta.ok) {
+        setAviso({ tipo: 'success', texto: datos.mensaje || 'Boleta enviada por correo.' })
+      } else {
+        setAviso({ tipo: 'danger', texto: datos.error || 'No se pudo enviar la boleta.' })
+      }
+    } catch {
+      setAviso({ tipo: 'danger', texto: 'No se pudo conectar con el servidor.' })
+    } finally {
+      setEnviando(false)
+    }
+  }
+
+  const pagada = orden && ESTADOS_PAGADOS.includes(orden.estado)
 
   return (
     <div className="background min-vh-100">
@@ -57,8 +82,18 @@ export default function MostrarBoleta() {
               <h4 className="text-end">Total: ${formatearPrecio(orden.total)}</h4>
             </>
           )}
-          <div className="d-flex gap-2 mt-3">
+
+          {aviso && (
+            <div className={`alert alert-${aviso.tipo} mt-3 mb-0 no-print`} role="alert">{aviso.texto}</div>
+          )}
+
+          <div className="d-flex flex-wrap gap-2 mt-3 no-print">
             <button className="btn btn-danger" onClick={() => window.print()}>Imprimir boleta</button>
+            {pagada && (
+              <button className="btn btn-success" onClick={enviarPorCorreo} disabled={enviando}>
+                {enviando ? 'Enviando...' : 'Enviar boleta por correo'}
+              </button>
+            )}
             <button className="btn btn-outline-secondary" onClick={() => navigate(-1)}>Volver</button>
           </div>
         </div>

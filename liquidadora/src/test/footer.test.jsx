@@ -7,7 +7,7 @@ describe('Componente Footer (Cliente)', () => {
   it('debe mostrar la marca, los enlaces de navegación y las redes sociales', () => {
     renderConRuta(<Footer />, '/home', '/home')
 
-    expect(screen.getByRole('heading', { name: 'Splendor' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Liquidadora Abarrotes Lorben' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Productos' })).toHaveAttribute('href', '/productos')
     expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contacto')
     expect(screen.getByRole('link', { name: 'Blogs' })).toHaveAttribute('href', '/blogs')

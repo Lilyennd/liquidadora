@@ -74,16 +74,9 @@ export default function Blogs() {
                 <div className="card-body">
                   <h5 className="card-title">{blog.titulo}</h5>
                   <p className="card-text">{resumen}</p>
-                  <Link
-                    to={`/blog/${id}`}
-                    className="btn btn-info"
-                    style={{
-                      background: 'linear-gradient(rgb(59, 67, 116), rgb(17, 17, 95))',
-                      color: 'white',
-                    }}
-                  >
-                    Detalles
-                  </Link>
+                    <Link to={`/blog/${id}`} className="btn btn-lb-primary">
+                  Detalles
+                     </Link>
                 </div>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { apiFetch, blogsApi } from '../services/api'
-import { IMAGENES_BLOG } from '../services/imagenes'
+import SubirImagen from './SubirImagen'
 
 export default function ModificarBlog() {
   const navigate = useNavigate()
@@ -61,11 +61,6 @@ export default function ModificarBlog() {
     const { id, value } = e.target
     setDatos((prev) => ({ ...prev, [id]: value }))
   }
-
-  // Si el blog tiene una imagen que no está en la lista, igual se muestra
-  const imagenes = datos.imagen && !IMAGENES_BLOG.includes(datos.imagen)
-    ? [datos.imagen, ...IMAGENES_BLOG]
-    : IMAGENES_BLOG
 
   const handleSubmit = async (evento) => {
     evento.preventDefault()
@@ -170,15 +165,12 @@ export default function ModificarBlog() {
                     />
                   </div>
 
-                  <div className="mb-3">
-                    <label htmlFor="imagen" className="form-label">Imagen del Blog</label>
-                    <select className="form-select" id="imagen" value={datos.imagen} onChange={handleChange}>
-                      <option value="">Sin imagen</option>
-                      {imagenes.map((img) => (
-                        <option key={img} value={img}>{img}</option>
-                      ))}
-                    </select>
-                  </div>
+                  <SubirImagen
+                    tipo="blogs"
+                    valor={datos.imagen}
+                    onCambio={(ruta) => setDatos((prev) => ({ ...prev, imagen: ruta }))}
+                    etiqueta="Imagen del Blog"
+                  />
 
                   <div className="d-flex gap-2 mt-3">
                     <button type="submit" className="btn btn-dark flex-fill py-2" disabled={guardando}>

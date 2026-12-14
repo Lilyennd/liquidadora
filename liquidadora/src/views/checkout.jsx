@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useCarrito, vaciar } from './productos'
+import { useCarrito } from './productos'
 import { formatearPrecio, TablaCompra } from './DatosCompra'
 import { apiFetch } from '../services/api'
 import { esVendedor, useUsuario } from '../services/sesion'
@@ -19,6 +19,20 @@ export function agruparCarrito(carrito) {
     agrupados[p.id_producto].cantidad++
   })
   return Object.values(agrupados)
+}
+
+// Webpay exige enviar el token por POST a la URL que entrega Transbank
+function irAWebpay(url, token) {
+  const formulario = document.createElement('form')
+  formulario.method = 'POST'
+  formulario.action = url
+  const campo = document.createElement('input')
+  campo.type = 'hidden'
+  campo.name = 'token_ws'
+  campo.value = token
+  formulario.appendChild(campo)
+  document.body.appendChild(formulario)
+  formulario.submit()
 }
 
 export default function Checkout() {
@@ -50,8 +64,8 @@ export default function Checkout() {
 
   useEffect(() => {
     apiFetch('/api/regiones')
-      .then((r) => r.json())
-      .then(setRegiones)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((lista) => setRegiones(Array.isArray(lista) ? lista : []))
       .catch((err) => console.error('Error cargando regiones:', err))
 
     apiFetch('/api/productos')
@@ -67,9 +81,9 @@ export default function Checkout() {
   useEffect(() => {
     if (!idRegion) return
     let vigente = true
-    apiFetch('/api/comunas?regionId=' + idRegion)
-      .then((r) => r.json())
-      .then((lista) => { if (vigente) setComunas(lista) })
+    apiFetch('/api/comunas?id_region=' + idRegion)
+      .then((r) => (r.ok ? r.json() : []))
+      .then((lista) => { if (vigente) setComunas(Array.isArray(lista) ? lista : []) })
       .catch((err) => console.error('Error cargando comunas:', err))
     return () => { vigente = false }
   }, [idRegion])
@@ -145,6 +159,7 @@ export default function Checkout() {
 
     setProcesando(true)
     try {
+      // 1) Se crea la orden en estado Pendiente (el total lo calcula el backend)
       const resOrden = await apiFetch('/api/ordenes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -156,25 +171,24 @@ export default function Checkout() {
         return
       }
 
-      const resPago = await apiFetch('/api/ordenes/' + orden.id_orden, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ estado: 'Pagada' }),
-      })
+      // 2) Se pide a Transbank el token y la URL del formulario de pago
+      const resPago = await apiFetch('/api/webpay/crear?id_orden=' + orden.id_orden, { method: 'POST' })
+      const pago = await resPago.json()
       if (!resPago.ok) {
-        const errorPago = await resPago.json()
         await apiFetch('/api/ordenes/' + orden.id_orden, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ estado: 'Pago fallido' }),
         })
-        irAError(errorPago.error || 'El pago fue rechazado.', orden.id_orden)
+        irAError(pago.error || 'No se pudo iniciar el pago con Webpay.', orden.id_orden)
         return
       }
 
-      sessionStorage.removeItem('checkoutError')
-      vaciar()
-      navigate('/pagoCorrecto/' + orden.id_orden)
+      // 3) Se guarda el respaldo y se envía al cliente a Webpay.
+      //    El carrito se vacía recién cuando el pago resulta aprobado (PagoCorrecto).
+      respaldo.mensaje = 'El pago fue anulado o rechazado por la entidad bancaria.'
+      sessionStorage.setItem('checkoutError', JSON.stringify(respaldo))
+      irAWebpay(pago.url, pago.token)
     } catch (err) {
       console.log('Error en el pago:', err)
       irAError('No se pudo conectar con el servidor.')
@@ -247,7 +261,7 @@ export default function Checkout() {
                 <form id="formCheckout" noValidate className={validado ? 'was-validated' : ''} onSubmit={pagar}>
                   <h5 className="fw-bold mt-4">Información del cliente</h5>
                   <p className="text-muted small mb-3">Completa tus datos personales para la emisión de la boleta</p>
-                  
+
                   <div className="row">
                     <div className="col-md-6 mb-3">
                       <label htmlFor="nombre" className="form-label">Nombre <span className="text-danger">*</span></label>
@@ -271,7 +285,7 @@ export default function Checkout() {
 
                   <h5 className="fw-bold">Dirección de entrega de los productos</h5>
                   <p className="text-muted small mb-3">Ingresa la dirección detallada para el envío</p>
-                  
+
                   <div className="row">
                     <div className="col-md-6 mb-3">
                       <label htmlFor="calle" className="form-label">Calle y Número <span className="text-danger">*</span></label>
@@ -285,7 +299,7 @@ export default function Checkout() {
                         placeholder="Ej: Depto 603" value={form.departamento} onChange={cambiar} />
                     </div>
                   </div>
-                  
+
                   <div className="row">
                     <div className="col-md-6 mb-3">
                       <label htmlFor="region" className="form-label">Región <span className="text-danger">*</span></label>
@@ -333,7 +347,7 @@ export default function Checkout() {
 
                   <div className="text-end pt-3 border-top">
                     <button type="submit" className="btn btn-lb-primary btn-lg px-4 fw-bold" id="btnPagarAhora" disabled={procesando}>
-                      {procesando ? 'Procesando pago...' : 'Pagar ahora $' + formatearPrecio(total)}
+                      {procesando ? 'Redirigiendo a Webpay...' : 'Pagar con Webpay $' + formatearPrecio(total)}
                     </button>
                   </div>
                 </form>
