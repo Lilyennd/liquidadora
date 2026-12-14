@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { apiFetch, blogsApi, subirImagen } from '../services/api'
+import { apiFetch, blogsApi } from '../services/api'
+import { IMAGENES_BLOG } from '../services/imagenes'
 
 export default function ModificarBlog() {
   const navigate = useNavigate()
@@ -15,7 +16,6 @@ export default function ModificarBlog() {
     descripcion_larga: '',
     imagen: '',
   })
-  const [archivo, setArchivo] = useState(null)
   const [guardando, setGuardando] = useState(false)
 
   const cargarDetalle = (id) => {
@@ -62,6 +62,11 @@ export default function ModificarBlog() {
     setDatos((prev) => ({ ...prev, [id]: value }))
   }
 
+  // Si el blog tiene una imagen que no está en la lista, igual se muestra
+  const imagenes = datos.imagen && !IMAGENES_BLOG.includes(datos.imagen)
+    ? [datos.imagen, ...IMAGENES_BLOG]
+    : IMAGENES_BLOG
+
   const handleSubmit = async (evento) => {
     evento.preventDefault()
 
@@ -72,11 +77,6 @@ export default function ModificarBlog() {
 
     setGuardando(true)
     try {
-      let rutaImagen = datos.imagen
-      if (archivo) {
-        rutaImagen = await subirImagen('blogs', archivo)
-      }
-
       const corta = datos.descripcion_corta.trim()
       const htmlLargo = datos.descripcion_larga.trim()
         ? `<p>${datos.descripcion_larga.trim().replace(/\n+/g, '</p><p>')}</p>`
@@ -88,7 +88,7 @@ export default function ModificarBlog() {
         descripcion_corta: corta,
         descripcionLarga: htmlLargo,
         descripcion_larga: htmlLargo,
-        imagen: rutaImagen || null,
+        imagen: datos.imagen || null,
         detalle: {
           descripcionLarga: htmlLargo,
           descripcion_larga: htmlLargo,
@@ -171,14 +171,13 @@ export default function ModificarBlog() {
                   </div>
 
                   <div className="mb-3">
-                    <label htmlFor="imagen" className="form-label">Cambiar Imagen (opcional)</label>
-                    <input
-                      type="file"
-                      className="form-control"
-                      id="imagen"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => setArchivo(e.target.files[0] || null)}
-                    />
+                    <label htmlFor="imagen" className="form-label">Imagen del Blog</label>
+                    <select className="form-select" id="imagen" value={datos.imagen} onChange={handleChange}>
+                      <option value="">Sin imagen</option>
+                      {imagenes.map((img) => (
+                        <option key={img} value={img}>{img}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="d-flex gap-2 mt-3">

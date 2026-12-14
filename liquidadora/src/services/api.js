@@ -1,12 +1,14 @@
+import { cerrarSesion } from './sesion'
+
 // =====================================================================
 // Capa de datos del frontend. Conexión con el backend en Spring Boot (/api/v1)
 // Incluye envío automático del token JWT de autenticación.
 // =====================================================================
 const env = import.meta.env || {}
 
-// Backend en el VPS 
+// Backend en el VPS
 //export const API_URL = (env.VITE_API_URL || 'http://186.64.113.33:8008').replace(/\/$/, '')
-// Backend local 
+// Backend local
 export const API_URL = (env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '')
 
 // fetch automático anteponiendo API_URL, agregando Authorization Bearer y versionando a /api/v1/
@@ -18,12 +20,21 @@ export function apiFetch(ruta, opciones = {}) {
     headers['Authorization'] = 'Bearer ' + token
   }
 
-  // Versionado: reemplaza /api/ por /api/v1/ si aún no lo tiene
-  const rutaVersionada = ruta.startsWith('/api/v1')
-    ? ruta
-    : ruta.replace(/^\/api\/?/, '/api/v1/')
+  // '/api/productos' -> '/api/v1/productos'; si ya viene con /api/v1 no se toca
+  let rutaFinal = ruta
+  if (!rutaFinal.startsWith('/api/v1')) {
+    rutaFinal = '/api/v1' + rutaFinal.replace(/^\/api(?=\/)/, '')
+  }
 
-  return fetch(API_URL + rutaVersionada, { ...opciones, headers })
+  return fetch(API_URL + rutaFinal, { ...opciones, headers }).then((respuesta) => {
+    // Token vencido o inválido: se limpia la sesión y se manda a login
+    // (el login mismo devuelve 401 con credenciales malas, por eso se excluye)
+    if (respuesta.status === 401 && token && !ruta.includes('/login')) {
+      cerrarSesion()
+      if (window.location.pathname !== '/login') window.location.assign('/login')
+    }
+    return respuesta
+  })
 }
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
@@ -50,17 +61,11 @@ const conCuerpo = (metodo, cuerpo) => ({
 })
 
 // ------------------------------ IMÁGENES ------------------------------
-
-export async function subirImagen(tipo, archivo) {
-  const formData = new FormData()
-  formData.append('archivo', archivo)
-  const datos = await pedirJson('/api/imagenes/' + tipo, { method: 'POST', body: formData })
-  return datos.imagen
-}
-
-
+// Las imágenes viven en public/img/<tipo>/ dentro del front.
+// En la base de datos solo se guarda el nombre del archivo.
 export function urlImagen(img, tipo) {
   if (!img) return '/img/fondoaz.jpg'
+  // Imágenes subidas antes al backend: se siguen viendo
   if (img.startsWith('/uploads/')) return API_URL + '/api/v1' + img
   return `/img/${tipo}/${img}`
 }

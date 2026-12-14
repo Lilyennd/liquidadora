@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { blogsApi, subirImagen } from '../services/api'
+import { blogsApi } from '../services/api'
+import { IMAGENES_BLOG } from '../services/imagenes'
 
 export default function NuevoBlog() {
   const navigate = useNavigate()
@@ -8,8 +9,8 @@ export default function NuevoBlog() {
     titulo: '',
     descripcion_corta: '',
     descripcion_larga: '',
+    imagen: '',
   })
-  const [archivo, setArchivo] = useState(null)
   const [guardando, setGuardando] = useState(false)
 
   const handleChange = (e) => {
@@ -31,20 +32,17 @@ export default function NuevoBlog() {
 
     setGuardando(true)
     try {
-      let rutaImagen = null
-      if (archivo) {
-        rutaImagen = await subirImagen('blogs', archivo)
-      }
+      const corta = datos.descripcion_corta.trim()
+      const largo = datos.descripcion_larga.trim()
+        ? `<p>${datos.descripcion_larga.trim().replace(/\n+/g, '</p><p>')}</p>`
+        : `<p>${corta}</p>`
 
       const nuevoBlog = {
         titulo: datos.titulo.trim(),
-        descripcionCorta: datos.descripcion_corta.trim(),
-        imagen: rutaImagen,
-        detalle: {
-          descripcionLarga: datos.descripcion_larga.trim()
-            ? `<p>${datos.descripcion_larga.trim().replace(/\n/g, '</p><p>')}</p>`
-            : `<p>${datos.descripcion_corta.trim()}</p>`,
-        },
+        descripcionCorta: corta,
+        descripcion_corta: corta,
+        imagen: datos.imagen || null,
+        detalle: { descripcionLarga: largo, descripcion_larga: largo },
       }
 
       await blogsApi.crear(nuevoBlog)
@@ -74,7 +72,7 @@ export default function NuevoBlog() {
                       id="titulo"
                       value={datos.titulo}
                       onChange={handleChange}
-                      placeholder="Ej: Consejos para el cuidado de tus joyas"
+                      placeholder="Ej: Consejos para ahorrar en tu despensa"
                       required
                     />
                   </div>
@@ -106,13 +104,12 @@ export default function NuevoBlog() {
 
                   <div className="mb-3">
                     <label htmlFor="imagen" className="form-label">Imagen del Blog</label>
-                    <input
-                      type="file"
-                      className="form-control"
-                      id="imagen"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={(e) => setArchivo(e.target.files[0] || null)}
-                    />
+                    <select className="form-select" id="imagen" value={datos.imagen} onChange={handleChange}>
+                      <option value="">Sin imagen</option>
+                      {IMAGENES_BLOG.map((img) => (
+                        <option key={img} value={img}>{img}</option>
+                      ))}
+                    </select>
                   </div>
 
                   <div className="d-flex gap-2 mt-3">

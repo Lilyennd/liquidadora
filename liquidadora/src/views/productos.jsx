@@ -72,17 +72,12 @@ const formatearPrecio = (valor) => Number(valor).toLocaleString('es-CL')
 // Precio que paga el cliente.
 // - Esquema nuevo (tu SQL): `precio` ya es el precio de liquidación y `precio_original` el de antes.
 // - Esquema anterior: `precio` es el normal y `precio_oferta` el rebajado.
-export const precioFinal = (producto) =>
-  producto.en_oferta && producto.precio_oferta ? Number(producto.precio_oferta) : Number(producto.precio)
+// `precio` es el precio de liquidación (lo que paga el cliente); `precio_original` es el de antes.
+export const precioFinal = (producto) => Number(producto.precio)
 
-// Precio "antes" (tachado) si corresponde, o null si no hay rebaja.
 export const precioAntes = (producto) => {
-  const final = precioFinal(producto)
   const original = Number(producto.precio_original)
-  if (original > final) return original
-  const normal = Number(producto.precio)
-  if (normal > final) return normal
-  return null
+  return original > precioFinal(producto) ? original : null
 }
 
 const rutaImagenProducto = (img) => urlImagen(img, 'productos')

@@ -41,7 +41,7 @@ export default function RegistroUsuario() {
     setIdComuna('')
     setComunas([])
     if (!id) return
-    apiFetch(`/api/comunas?regionId=${id}`)
+   apiFetch(`/api/comunas?id_region=${id}`)
       .then((res) => {
         if (!res.ok) throw new Error('Error HTTP ' + res.status)
         return res.json()
