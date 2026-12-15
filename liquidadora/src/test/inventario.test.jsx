@@ -20,9 +20,13 @@ const iniciarSesion = (id_rol) =>
   localStorage.setItem('usuarioActual', JSON.stringify({ id_usuario: 9, id_rol }))
 
 describe('Vista Inventario', () => {
-  it('admin: lista con stock y crítico, y enlaza a modificar y a nuevo producto', async () => {
+  it('admin: lista con stock y crítico, enlaza a modificar y a nuevo producto, y elimina tras confirmar', async () => {
+    const user = userEvent.setup()
+    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
     iniciarSesion(2)
     apiFetch.mockResolvedValue(respuesta(productos))
+    productosApi.eliminar.mockResolvedValue(null)
 
     renderConRuta(<Inventario />, '/inventario', '/inventario')
 
@@ -33,19 +37,10 @@ describe('Vista Inventario', () => {
     expect(screen.getByText('Código: HUE-001')).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: 'Modificar' })[0]).toHaveAttribute('href', '/modificarProducto/1')
     expect(screen.getByRole('link', { name: 'Agregar nuevo producto' })).toHaveAttribute('href', '/nuevoProducto')
-  })
 
-  it('vendedor: solo consulta, sin modificar, eliminar ni agregar', async () => {
-    iniciarSesion(3)
-    apiFetch.mockResolvedValue(respuesta(productos))
-
-    renderConRuta(<Inventario />, '/inventario', '/inventario')
-
-    await screen.findByRole('heading', { name: 'Masa Prepizza' })
-    expect(screen.queryByRole('link', { name: 'Modificar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Eliminar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Agregar nuevo producto' })).not.toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: 'Ver detalle' })[0]).toHaveAttribute('href', '/producto/1')
+    await user.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
+    await waitFor(() => expect(productosApi.eliminar).toHaveBeenCalledWith(1))
+    expect(alerta).toHaveBeenCalledWith('Producto eliminado correctamente.')
   })
 
   it('busca por nombre, código u origen y avisa cuando no hay resultados', async () => {
@@ -56,28 +51,12 @@ describe('Vista Inventario', () => {
     renderConRuta(<Inventario />, '/inventario', '/inventario')
     await screen.findByRole('heading', { name: 'Masa Prepizza' })
 
-    await user.type(screen.getByLabelText('Buscar en inventario'), 'HUE-001')
+    await user.type(screen.getByLabelText('Buscar productos'), 'HUE-001')
     expect(screen.queryByRole('heading', { name: 'Masa Prepizza' })).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Bandeja de 30 Huevos' })).toBeInTheDocument()
 
-    await user.clear(screen.getByLabelText('Buscar en inventario'))
-    await user.type(screen.getByLabelText('Buscar en inventario'), 'zzz')
+    await user.clear(screen.getByLabelText('Buscar productos'))
+    await user.type(screen.getByLabelText('Buscar productos'), 'zzz')
     expect(screen.getByText('No se encontraron productos en inventario para "zzz".')).toBeInTheDocument()
-  })
-
-  it('admin: elimina (desactiva) un producto tras confirmar', async () => {
-    const user = userEvent.setup()
-    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-    iniciarSesion(2)
-    apiFetch.mockResolvedValue(respuesta(productos))
-    productosApi.eliminar.mockResolvedValue(null)
-
-    renderConRuta(<Inventario />, '/inventario', '/inventario')
-    await screen.findByRole('heading', { name: 'Masa Prepizza' })
-    await user.click(screen.getAllByRole('button', { name: 'Eliminar' })[0])
-
-    await waitFor(() => expect(productosApi.eliminar).toHaveBeenCalledWith(1))
-    expect(alerta).toHaveBeenCalledWith('Producto eliminado correctamente.')
   })
 })

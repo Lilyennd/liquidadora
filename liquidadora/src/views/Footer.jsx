@@ -92,6 +92,7 @@ function Footer() {
                 <li className="mb-1"><strong>Lunes a Viernes:</strong> 10:00 a 19:00 hrs.</li>
                 <li className="mb-1"><strong>Sábado:</strong> 10:00 a 15:00 hrs.</li>
                 <li><strong>Domingo:</strong> Se avisa por WhatsApp</li>
+                <li><strong>Contacto:</strong> +56931801503</li>
               </ul>
             </div>
 
