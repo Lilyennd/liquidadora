@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { apiFetch, productosApi } from '../services/api'
-import { ImagenProducto, precioAntes, precioFinal } from './productos'
+import { ImagenProducto, filtrarProductos, precioAntes, precioFinal } from './productos'
 import { esAdmin, useUsuario } from '../services/sesion'
 
 const formatearPrecio = (valor) => Number(valor).toLocaleString('es-CL')
@@ -90,14 +90,7 @@ export default function Inventario() {
     }
   }
 
-  const termino = busqueda.trim().toLowerCase()
-  const productosFiltrados = !termino
-    ? productos
-    : productos.filter((p) =>
-        `${p.nombre || ''} ${p.codigo_producto || ''} ${p.origen || ''}`
-          .toLowerCase()
-          .includes(termino)
-      )
+  const productosFiltrados = filtrarProductos(productos, busqueda)
 
   return (
     <main className="background min-vh-100">
@@ -114,16 +107,25 @@ export default function Inventario() {
           )}
         </div>
 
-        <div className="mb-4">
-          <input
-            type="search"
-            id="buscadorInventario"
-            className="form-control"
-            aria-label="Buscar en inventario"
-            placeholder="Buscar en inventario por nombre, código u origen..."
-            value={busqueda}
-            onChange={(e) => setBusqueda(e.target.value)}
-          />
+        <div className="row justify-content-center mb-5">
+          <div className="col-12 col-md-8 col-lg-6">
+            <div className="input-group">
+              <input
+                type="search"
+                id="buscadorInventario"
+                className="form-control"
+                aria-label="Buscar productos"
+                placeholder="Buscar producto por nombre o descripción..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+              />
+              {busqueda && (
+                <button type="button" className="btn btn-outline-dark" onClick={() => setBusqueda('')}>
+                  Limpiar
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="row g-4" id="listaProductos">
