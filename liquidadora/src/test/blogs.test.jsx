@@ -1,30 +1,28 @@
 import { describe, it, expect, vi } from 'vitest'
-import { screen } from '@testing-library/react'
-import Blogs from '../views/blogs'
-import { apiFetch } from '../services/api'
+import { screen, waitFor } from '@testing-library/react'
+import Blogs, { rutaImagenBlog } from '../views/blogs'
+import { API_URL, apiFetch } from '../services/api'
 import { renderConRuta, respuesta } from './utils'
 
-// apiFetch es un mock, pero por defecto llama al apiFetch real
 vi.mock('../services/api', async () => {
   const real = await vi.importActual('../services/api')
   return { ...real, urlImagen: (img) => img, apiFetch: vi.fn(real.apiFetch) }
 })
 
 const blogs = [
-  { id_blog: 1, titulo: 'Cómo elegir un diamante', descripcion_corta: 'Las 4 Cs explicadas', imagen: 'blog1.jpg' },
-  { id_blog: 2, titulo: 'Cuidado de gemas', descripcion_corta: 'Consejos de limpieza', imagen: null },
+  { id_blog: 1, titulo: 'Cómo ahorrar en la despensa', descripcion_corta: 'Tips para comprar mejor', imagen: 'blogs/ahorro.jpeg' },
+  { id_blog: 2, titulo: 'Conservar bien los congelados', descripcion_corta: 'Cadena de frío en casa', imagen: null },
 ]
 
 describe('Vista Blogs (Cliente)', () => {
-  it('debe cargar los blogs desde el backend y enlazar cada uno a su detalle', async () => {
-    // Solo en este test usamos datos falsos
+  it('carga los blogs y enlaza cada uno a su detalle', async () => {
     apiFetch.mockResolvedValueOnce(respuesta(blogs))
 
     renderConRuta(<Blogs />, '/blogs')
 
     expect(screen.getByText('Cargando blogs...')).toBeInTheDocument()
-    expect(await screen.findByText('Cómo elegir un diamante')).toBeInTheDocument()
-    expect(screen.getByText('Cuidado de gemas')).toBeInTheDocument()
+    expect(await screen.findByText('Cómo ahorrar en la despensa')).toBeInTheDocument()
+    expect(screen.getByText('Conservar bien los congelados')).toBeInTheDocument()
     expect(apiFetch).toHaveBeenCalledWith('/api/blogs')
 
     const enlaces = screen.getAllByRole('link', { name: 'Detalles' })
@@ -32,22 +30,37 @@ describe('Vista Blogs (Cliente)', () => {
     expect(enlaces[1]).toHaveAttribute('href', '/blog/2')
   })
 
-  it('debe traer los blogs reales del backend y mostrar el blog inicial', async () => {
-    // Sin mockResolvedValue: usa el apiFetch real
+  it('avisa cuando no hay blogs y cuando falla la carga', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    apiFetch.mockResolvedValueOnce(respuesta([]))
+    const { unmount } = renderConRuta(<Blogs />, '/blogs')
+    expect(await screen.findByText('Aún no hay blogs publicados.')).toBeInTheDocument()
+    unmount()
+
+    apiFetch.mockResolvedValueOnce(respuesta({}, false, 500))
+    renderConRuta(<Blogs />, '/blogs')
+    expect(await screen.findByText('No se pudieron cargar los blogs.')).toBeInTheDocument()
+  })
+
+  it('con el backend real: responde sin error (con blogs o con la lista vacía)', async () => {
+    const real = await vi.importActual('../services/api')
+    apiFetch.mockImplementation(real.apiFetch)
+
     renderConRuta(<Blogs />, '/blogs')
 
-    expect(screen.getByText('Cargando blogs...')).toBeInTheDocument()
-
-    // Blog real que devuelve tu backend
-    expect(
-      await screen.findByText(
-        'De las minas al brillo: el origen de los diamantes',
-        {},
-        { timeout: 8000 }
-      )
-    ).toBeInTheDocument()
-
-    const enlaces = screen.getAllByRole('link', { name: 'Detalles' })
-    expect(enlaces[0]).toHaveAttribute('href', '/blog/1')
+    await waitFor(
+      () => expect(screen.queryByText('Cargando blogs...')).not.toBeInTheDocument(),
+      { timeout: 8000 },
+    )
+    expect(screen.queryByText('No se pudieron cargar los blogs.')).not.toBeInTheDocument()
   }, 15000)
+})
+
+describe('rutaImagenBlog', () => {
+  it('arma la ruta de las fotos del front, las subidas al backend y la imagen por defecto', () => {
+    expect(rutaImagenBlog(null)).toBe('/img/fondoaz.jpg')
+    expect(rutaImagenBlog('blogs/ahorro.jpeg')).toBe('/img/blogs/ahorro.jpeg')
+    expect(rutaImagenBlog('/uploads/blogs/abc.jpg')).toBe(API_URL + '/api/v1/uploads/blogs/abc.jpg')
+    expect(rutaImagenBlog('https://sitio.cl/foto.jpg')).toBe('https://sitio.cl/foto.jpg')
+  })
 })

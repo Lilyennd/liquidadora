@@ -1,26 +1,39 @@
-import { describe, it, expect } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { describe, it, expect, vi } from 'vitest'
+import { screen, fireEvent } from '@testing-library/react'
 import Home from '../views/home'
+import { apiFetch } from '../services/api'
+import { renderConRuta, respuesta } from './utils'
 
-const PREGUNTA_1 = '¿Todas las gemas incluyen certificado de autenticidad?'
-const PREGUNTA_2 = '¿Venden las piedras sueltas o montadas en joyas?'
+vi.mock('../services/api', () => ({ urlImagen: (img) => img, apiFetch: vi.fn() }))
 
 describe('Vista Home (Cliente)', () => {
-  it('debe mostrar la portada y un acordeón de preguntas frecuentes que abre y cierra', () => {
-    render(<Home />)
+  it('muestra la portada y un acordeón de preguntas frecuentes que abre y cierra', async () => {
+    apiFetch.mockResolvedValue(respuesta([]))
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Liquidadora Abarrotes Lorben' })).toBeInTheDocument()
-    expect(screen.getAllByRole('button')).toHaveLength(6)
+    renderConRuta(<Home />, '/home', '/home')
 
-    const primera = screen.getByRole('button', { name: PREGUNTA_1 })
-    const segunda = screen.getByRole('button', { name: PREGUNTA_2 })
-    expect(primera).toHaveAttribute('aria-expanded', 'true')
-    expect(segunda).toHaveAttribute('aria-expanded', 'false')
+    expect(await screen.findByRole('heading', { level: 1, name: /almacén de confianza/ })).toBeInTheDocument()
 
-    fireEvent.click(segunda)
-    expect(segunda).toHaveAttribute('aria-expanded', 'true')
+    const botones = screen.getAllByRole('button')
+    expect(botones).toHaveLength(5)
+    expect(botones[0]).toHaveAttribute('aria-expanded', 'false')
 
-    fireEvent.click(primera)
-    expect(primera).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(botones[0])
+    expect(botones[0]).toHaveAttribute('aria-expanded', 'true')
+
+    fireEvent.click(botones[0])
+    expect(botones[0]).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('informa la dirección de retiro y los accesos al catálogo', async () => {
+    apiFetch.mockResolvedValue(respuesta([]))
+
+    renderConRuta(<Home />, '/home', '/home')
+
+    fireEvent.click(await screen.findByRole('button', { name: /dónde retiro/i }))
+    expect(screen.getByText(/Froilán Lagos Sepúlveda 1384, La Florida/)).toBeInTheDocument()
+
+    expect(screen.getAllByRole('link', { name: 'Ver productos' })[0]).toHaveAttribute('href', '/productos')
+    expect(screen.getByRole('link', { name: 'Ver ofertas' })).toHaveAttribute('href', '/ofertas')
   })
 })

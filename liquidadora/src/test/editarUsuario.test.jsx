@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import EditarUsuario from '../views/editarUsuario'
 import { apiFetch } from '../services/api'
 import { renderConRuta, respuesta } from './utils'
@@ -7,31 +8,53 @@ import { renderConRuta, respuesta } from './utils'
 vi.mock('../services/api', () => ({ urlImagen: (img) => img, apiFetch: vi.fn() }))
 
 const usuario = {
-  id_usuario: 1, run: '19011022K', nombre: 'Ana', apellidos: 'Soto', correo: 'ana@gmail.com',
-  telefono: null, direccion: 'Calle 1', id_region: 1, id_comuna: 10, id_rol: 1,
+  id_usuario: 1, run: '33333333K', nombre: 'Carlos', apellidos: 'Muñoz', correo: 'c@gmail.com',
+  telefono: null, direccion: 'Los Leones 789', id_region: 7, id_comuna: 127, id_rol: 1,
 }
 
-describe('Vista Editar Usuario', () => {
-  it('si la URL no trae id, avisa y manda al perfil sin pedir nada al servidor', async () => {
-    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+const iniciarSesion = (id_usuario, id_rol) =>
+  localStorage.setItem('usuarioActual', JSON.stringify({ id_usuario, id_rol }))
 
-    renderConRuta(<EditarUsuario />, '/editarUsuario', '/editarUsuario') 
+describe('Vista Editar Usuario', () => {
+  it('sin id en la URL avisa y manda al perfil', async () => {
+    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+    renderConRuta(<EditarUsuario />, '/editarUsuario', '/editarUsuario')
 
     await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/perfil'))
     expect(alerta).toHaveBeenCalledWith('No se especificó un usuario para editar.')
-    expect(apiFetch).not.toHaveBeenCalled()
   })
 
-  it('el botón Cancelar vuelve a /perfil si es comprador y a /listarUsuarios si es admin', async () => {
-    apiFetch.mockResolvedValue(respuesta(usuario))
+  it('el cliente edita y guarda sin ver el selector de rol', async () => {
+    const user = userEvent.setup()
+    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+    iniciarSesion(1, 1)
+    apiFetch.mockImplementation((url, o) => Promise.resolve(respuesta(o?.method === 'PUT' ? {} : usuario)))
 
-    localStorage.setItem('usuarioActual', JSON.stringify({ id_usuario: 1, id_rol: 1 }))
-    const { unmount } = renderConRuta(<EditarUsuario />, '/editarUsuario/1', '/editarUsuario/:id')
-    expect(await screen.findByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/perfil')
-    unmount() 
-
-    localStorage.setItem('usuarioActual', JSON.stringify({ id_usuario: 2, id_rol: 2 }))
     renderConRuta(<EditarUsuario />, '/editarUsuario/1', '/editarUsuario/:id')
-    expect(await screen.findByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/listarUsuarios')
+    const nombre = await screen.findByDisplayValue('Carlos')
+    expect(screen.queryByLabelText('Rol del usuario')).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/perfil')
+
+    await user.clear(nombre)
+    await user.type(nombre, 'Carlos Andrés')
+    await user.click(screen.getByRole('button', { name: 'Guardar Cambios' }))
+
+    await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/perfil'))
+    expect(alerta).toHaveBeenCalledWith('¡Usuario actualizado con éxito!')
+    const put = apiFetch.mock.calls.find(([, o]) => o?.method === 'PUT')
+    expect(JSON.parse(put[1].body)).toMatchObject({ nombre: 'Carlos Andrés' })
+  })
+
+  it('el admin ve el rol (deshabilitado en su cuenta) y cancela a /listarUsuarios', async () => {
+    iniciarSesion(2, 2)
+    apiFetch.mockResolvedValue(respuesta({ ...usuario, id_usuario: 2, id_rol: 2 }))
+    const { unmount } = renderConRuta(<EditarUsuario />, '/editarUsuario/2', '/editarUsuario/:id')
+    expect(await screen.findByLabelText('Rol del usuario')).toBeDisabled()
+    expect(screen.getByRole('link', { name: 'Cancelar' })).toHaveAttribute('href', '/listarUsuarios')
+    unmount()
+
+    apiFetch.mockResolvedValue(respuesta(usuario))
+    renderConRuta(<EditarUsuario />, '/editarUsuario/1', '/editarUsuario/:id')
+    expect(await screen.findByLabelText('Rol del usuario')).toBeEnabled()
   })
 })

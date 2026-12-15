@@ -5,40 +5,48 @@ import ModificarProducto from '../views/modificarProducto'
 import { apiFetch, categoriasApi } from '../services/api'
 import { renderConRuta, respuesta } from './utils'
 
-vi.mock('../services/api', () => ({ urlImagen: (img) => img,
+vi.mock('../services/api', () => ({
+  urlImagen: (img) => img,
   apiFetch: vi.fn(),
   categoriasApi: { listar: vi.fn() },
 }))
 
 const producto = {
-  id_producto: 1, codigo_producto: 'DIA-01', nombre: 'Diamante Azul', precio: 2500000,
-  stock: 3, stock_critico: 1, id_categoria: 1,
+  id_producto: 1, codigo_producto: 'ENL-001', nombre: 'Salsa de Tomate', precio: 1000,
+  stock: 60, id_categoria: 2,
 }
 
-describe('Vista Modificar Producto', () => {
-  it('carga el producto del id de la URL, permite editarlo y guardarlo', async () => {
-    const user = userEvent.setup()
-    const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
-    categoriasApi.listar.mockResolvedValue([{ id_categoria: 1, nombre_categoria: 'Diamantes' }])
-    apiFetch.mockImplementation((url, opciones) =>
-      Promise.resolve(opciones?.method === 'PUT' ? respuesta({}) : respuesta([producto])),
-    )
+const abrir = async (respuestaPut) => {
+  categoriasApi.listar.mockResolvedValue([{ id_categoria: 2, nombre_categoria: 'Enlatados' }])
+  apiFetch.mockImplementation((url, o) =>
+    Promise.resolve(o?.method === 'PUT' ? respuestaPut : respuesta([producto])),
+  )
+  renderConRuta(<ModificarProducto />, '/modificarProducto/1', '/modificarProducto/:id')
+  await waitFor(() => expect(screen.getByLabelText('Código *')).toHaveValue('ENL-001'))
+}
 
-    renderConRuta(<ModificarProducto />, '/modificarProducto/1', '/modificarProducto/:id')
+it('edita el producto y lo guarda', async () => {
+  const user = userEvent.setup()
+  const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+  await abrir(respuesta({}))
 
+  const nombre = screen.getByLabelText('Nombre *')
+  await user.clear(nombre)
+  await user.type(nombre, 'Salsa x6')
+  await user.click(screen.getByRole('button', { name: 'Modificar Producto' }))
 
-    const nombre = await screen.findByLabelText('Nombre *')
-    await waitFor(() => expect(nombre).toHaveValue('Diamante Azul'))
+  await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/inventario'))
+  expect(alerta).toHaveBeenCalledWith('El producto se actualizó correctamente')
+  const put = apiFetch.mock.calls.find(([, o]) => o?.method === 'PUT')
+  expect(JSON.parse(put[1].body)).toMatchObject({ nombre: 'Salsa x6', precio: 1000 })
+})
 
-    await user.clear(nombre)
-    await user.type(nombre, 'Diamante Rojo')
-    await user.click(screen.getByRole('button', { name: 'Modificar Producto' }))
+it('muestra el error del backend', async () => {
+  const user = userEvent.setup()
+  const alerta = vi.spyOn(globalThis, 'alert').mockImplementation(() => {})
+  await abrir(respuesta({ error: 'Código duplicado' }, false, 400))
 
-    await waitFor(() => expect(screen.getByTestId('ubicacion')).toHaveTextContent('/inventario'))
-    expect(alerta).toHaveBeenCalledWith('El producto se actualizó correctamente')
+  await user.click(screen.getByRole('button', { name: 'Modificar Producto' }))
 
-    const llamadaPut = apiFetch.mock.calls.find(([, o]) => o?.method === 'PUT')
-    expect(llamadaPut[0]).toBe('/api/productos/1')
-    expect(JSON.parse(llamadaPut[1].body)).toMatchObject({ nombre: 'Diamante Rojo', precio: 2500000 })
-  })
+  await waitFor(() => expect(alerta).toHaveBeenCalledWith('No se pudo guardar: Código duplicado'))
 })

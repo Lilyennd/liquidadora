@@ -13,12 +13,12 @@ vi.mock('bootstrap', () => ({
 }))
 
 const carrito = [
-  { nombre: 'Rubí', precio: 1000, id_producto: 1 },
-  { nombre: 'Zafiro', precio: 2500, id_producto: 2 },
+  { nombre: 'Masa Prepizza', precio: 1000, id_producto: 1 },
+  { nombre: 'Aceite de Oliva 500 ml', precio: 3000, id_producto: 8 },
 ]
 
 describe('Componente Carrito lateral (Cliente)', () => {
-  it('debe listar los productos recibidos por props, calcular el total y ejecutar sus acciones', () => {
+  it('lista los productos, calcula el total y ejecuta sus acciones', () => {
     const onQuitar = vi.fn()
     const onVaciar = vi.fn()
     const onPagar = vi.fn()
@@ -30,7 +30,8 @@ describe('Componente Carrito lateral (Cliente)', () => {
     )
 
     expect(screen.getAllByRole('listitem')).toHaveLength(2)
-    expect(screen.getByText('3.500')).toBeInTheDocument() // total: 1.000 + 2.500
+    expect(screen.getByText('Masa Prepizza')).toBeInTheDocument()
+    expect(screen.getByText('4.000')).toBeInTheDocument()
 
     fireEvent.click(screen.getAllByRole('button', { name: '✕' })[1])
     expect(onQuitar).toHaveBeenCalledWith(1)
@@ -43,5 +44,17 @@ describe('Componente Carrito lateral (Cliente)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Detalles de la Compra/ }))
     expect(screen.getByTestId('ubicacion')).toHaveTextContent('/checkout')
+  })
+
+  it('con el carrito vacío avisa y deshabilita vaciar y pagar', () => {
+    renderConRuta(
+      <Carrito carrito={[]} onQuitar={vi.fn()} onVaciar={vi.fn()} onPagar={vi.fn()} />,
+      '/carrito',
+      '/carrito',
+    )
+
+    expect(screen.getByText('El carrito está vacío.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Vaciar Carrito' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Ir a Pagar' })).toBeDisabled()
   })
 })
